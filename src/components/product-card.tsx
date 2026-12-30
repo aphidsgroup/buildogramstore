@@ -61,7 +61,7 @@ export function ProductCard({
   };
 
   return (
-    <article className="bg-white rounded-2xl border border-[var(--border)] overflow-hidden flex flex-col hover:border-[var(--border-strong)] hover:shadow-[0_6px_20px_-8px_rgba(15,23,42,0.12)] transition-all">
+    <article className="bg-white rounded-2xl border border-[var(--border)] overflow-hidden flex flex-col hover:border-[#FDBA74] hover:shadow-[0_14px_30px_-14px_rgba(252,110,32,0.32)] transition-all">
       {/* Upper Showcase Area */}
       <Link href={`/p/${product.slug}`} className="flex sm:flex-col items-stretch group">
         <div className="w-[100px] h-[100px] sm:w-full sm:h-[168px] bg-[#F1F5F9] shrink-0 overflow-hidden relative flex items-center justify-center border-r sm:border-r-0 sm:border-b border-[var(--border)]">
@@ -158,7 +158,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={handleWhatsAppQuote}
-            className="flex-1 h-11 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors bg-[#15803D] hover:bg-[#166534] text-white"
+            className="flex-1 h-11 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all bg-[#25D366] hover:bg-[#1ebe5a] text-[#052E16] shadow-wa-glow"
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
             <span>{locale === "ta" ? "மேற்கோள் பெறுக" : "Get Quote"}</span>

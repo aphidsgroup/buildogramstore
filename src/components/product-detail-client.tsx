@@ -179,7 +179,7 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
           <button
             type="button"
             onClick={handleWhatsAppQuote}
-            className="w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors bg-[#15803D] hover:bg-[#166534] text-white"
+            className="w-full h-12 rounded-full text-sm font-bold flex items-center justify-center gap-2 transition-all bg-[#25D366] hover:bg-[#1ebe5a] text-[#052E16] shadow-wa-glow"
           >
             <MessageCircle className="w-4.5 h-4.5 shrink-0" />
             <span>

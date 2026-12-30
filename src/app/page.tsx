@@ -66,57 +66,65 @@ export default async function HomePage() {
       <section className="space-y-3">
         <SearchBar showChips />
 
-        <div className="rounded-2xl bg-[#0F172A] text-white px-4 py-4 sm:px-6 sm:py-5 relative overflow-hidden">
-          {/* Subtle architectural blueprint grid overlay (pure CSS, 0 KB asset cost!) */}
+        <div className="rounded-3xl bg-white border border-[#FED7AA]/80 px-5 py-5 sm:px-8 sm:py-8 relative overflow-hidden shadow-[0_14px_40px_-20px_rgba(252,110,32,0.28)]">
+          {/* buildogram.in airy architectural graph-paper grid + warm orange radial glow */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 opacity-[0.07] pointer-events-none"
+            className="absolute inset-0 pointer-events-none"
             style={{
               backgroundImage:
-                "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
-              backgroundSize: "28px 28px",
+                "radial-gradient(circle at 86% 24%, rgba(252,110,32,0.20), transparent 46%), radial-gradient(circle at 12% 85%, rgba(251,146,60,0.12), transparent 40%), linear-gradient(to right, rgba(15,23,42,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.04) 1px, transparent 1px)",
+              backgroundSize: "100% 100%, 100% 100%, 30px 30px, 30px 30px",
             }}
           />
-          <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-[11px] font-bold text-[#FC6E20] tracking-wide uppercase">
+          <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF1E8] border border-[#FDBA74] text-[11px] font-bold text-[#B43406] tracking-wide uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FC6E20]" />
                 {coverage.supported
                   ? `${coverage.zoneName} · PIN ${coverage.pinCode}`
                   : `PIN ${coverage.pinCode} · Outside active coverage`}
               </div>
-              <h1 className="font-display font-bold text-xl sm:text-2xl lg:text-[28px] leading-tight text-white">
-                {locale === "ta"
-                  ? "சென்னை கட்டுமானப் பொருட்கள் — சரியான தரம் & தள விலை"
-                  : "Chennai construction materials, priced with engineering clarity."}
+              <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-[36px] leading-[1.12] text-[#0F172A] tracking-tight">
+                {locale === "ta" ? (
+                  <>
+                    சென்னை கட்டுமானப் பொருட்கள் —{" "}
+                    <span className="text-brand-gradient">சரியான தரம் & தள விலை</span>
+                  </>
+                ) : (
+                  <>
+                    Chennai construction materials,{" "}
+                    <span className="text-brand-gradient">priced with engineering clarity.</span>
+                  </>
+                )}
               </h1>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-300 pt-1">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#34D399]" />
+              <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   {locale === "ta" ? "IS தர விவரக்குறிப்புகள்" : "IS-standard grades"}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF1E8] border border-[#FDBA74] text-[#9A3412] font-semibold">
                   <Scale className="w-3.5 h-3.5 text-[#FC6E20]" />
                   {locale === "ta" ? "துல்லியமான அலகு & MOQ" : "Exact units & MOQs"}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#60A5FA]" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-900 font-semibold">
+                  <Truck className="w-3.5 h-3.5 text-sky-600" />
                   {locale === "ta" ? "மண்டல வாரியான டெலிவரி" : "Zone-verified freight"}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href="/quotes/new"
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#FC6E20] hover:bg-[#fb923c] text-[#0F172A] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 min-h-[46px] px-5 sm:px-6 rounded-full bg-brand-gradient hover:brightness-105 text-[#0F172A] text-xs sm:text-sm font-bold shadow-brand-glow transition-all whitespace-nowrap"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 {t.home.rfqCta}
               </Link>
               <Link
                 href="/categories"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-full bg-white hover:bg-[#FFF1E8] border border-[var(--border-strong)] text-[#0F172A] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
               >
                 {t.home.viewAll}
               </Link>
@@ -148,7 +156,7 @@ export default async function HomePage() {
               <Link
                 key={cat.id}
                 href={`/c/${cat.slug}`}
-                className="group bg-white border border-[var(--border)] rounded-2xl overflow-hidden flex flex-col hover:border-[var(--brand-orange-border)] hover:shadow-sm transition-all min-w-0"
+                className="group bg-white border border-[var(--border)] rounded-2xl overflow-hidden flex flex-col hover:border-[#FC6E20] hover:shadow-[0_12px_26px_-14px_rgba(252,110,32,0.4)] transition-all min-w-0"
               >
                 <div className="aspect-[4/3] w-full bg-[#F1F5F9] overflow-hidden flex items-center justify-center border-b border-[var(--border)]">
                   <img

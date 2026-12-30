@@ -17,9 +17,11 @@ import {
   AlertTriangle,
   Globe,
   RefreshCw,
+  MessageCircle,
 } from "lucide-react";
 import { BuildogramMark } from "./buildogram-mark";
 import { useStore } from "./store-provider";
+import { normalizeWhatsAppDigits } from "@/lib/whatsapp";
 import { getMessages } from "@/i18n/messages";
 
 import { SiteFooter } from "./site-footer";
@@ -70,6 +72,7 @@ export function AppShell({
     locale,
     isOffline,
     items,
+    whatsappPhone,
   } = useStore();
   const t = getMessages(locale);
 
@@ -382,6 +385,25 @@ export function AppShell({
           serviceAreasText={footerConfig.serviceAreasText}
           categories={footerCategories}
         />
+      )}
+
+      {/* Floating WhatsApp Pill matching buildogram.in */}
+      {!isCheckoutPath && !pathname.startsWith("/auth") && (
+        <a
+          href={`https://wa.me/${normalizeWhatsAppDigits(whatsappPhone)}?text=${encodeURIComponent(
+            locale === "ta"
+              ? `வணக்கம் Buildogram.store! சென்னை (${pinCode}) கட்டுமானப் பொருள் மேற்கோள் வேண்டும்.`
+              : `Hello Buildogram.store! I need a construction materials quote for PIN ${pinCode} (${locality}).`
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          className="fixed bottom-[76px] lg:bottom-6 right-4 lg:right-6 z-40 inline-flex items-center gap-2 h-12 px-4 sm:px-5 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] text-[#052E16] text-xs sm:text-sm font-bold shadow-wa-glow transition-transform hover:scale-[1.03]"
+        >
+          <MessageCircle className="w-5 h-5 shrink-0" strokeWidth={2.3} />
+          <span className="hidden sm:inline">{locale === "ta" ? "WhatsApp-இல் பேசுக" : "Chat with us"}</span>
+          <span className="sm:hidden">WhatsApp</span>
+        </a>
       )}
 
       {/* Service Worker Safe Update Banner (never reloads automatically during checkout) */}
