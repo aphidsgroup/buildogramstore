@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { getActiveLocale, getOptionalActor, getSelectedPinCode } from "@/server/context";
 import { getZoneCoverage, listActivePins, listCategories } from "@/modules/catalog/application/catalog-service";
 import { getSiteConfig } from "@/lib/cms";
+import { DEFAULT_WHATSAPP_PHONE } from "@/lib/whatsapp";
 import { serverEnv } from "@/server/env";
 import { isStaffRole } from "@/modules/orders/domain/lifecycle";
 
@@ -83,6 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           initialSupported={coverage.supported}
           initialLocale={locale}
           initialUserId={actor?.userId ?? null}
+          whatsappPhone={siteConfig.supportPhone || DEFAULT_WHATSAPP_PHONE}
         >
           <AppShell
             availablePins={availablePins}

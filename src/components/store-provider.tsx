@@ -36,6 +36,7 @@ interface StoreContextValue {
   announce: (msg: string) => void;
   lastUserId: string | null;
   syncActiveUser: (userId: string | null) => void;
+  whatsappPhone: string;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -47,6 +48,7 @@ export function StoreProvider({
   initialSupported,
   initialLocale,
   initialUserId,
+  whatsappPhone = "+91 93602 32456",
 }: {
   children: React.ReactNode;
   initialPin: string;
@@ -54,6 +56,7 @@ export function StoreProvider({
   initialSupported: boolean;
   initialLocale: Locale;
   initialUserId: string | null;
+  whatsappPhone?: string;
 }) {
   const [items, setItems] = useState<DraftCartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -201,6 +204,7 @@ export function StoreProvider({
         announce,
         lastUserId,
         syncActiveUser,
+        whatsappPhone,
       }}
     >
       {children}

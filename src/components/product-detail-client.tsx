@@ -1,22 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { Minus, Plus, Check, ShoppingCart, FileText, ArrowRight } from "lucide-react";
+import { Minus, Plus, MessageCircle } from "lucide-react";
 import Decimal from "decimal.js";
 import type { PublicProductCardDTO } from "@/modules/catalog/application/catalog-service";
-import { formatInrFromPaise, validateQuantity } from "@/modules/pricing/domain/money";
+import { validateQuantity } from "@/modules/pricing/domain/money";
+import { buildWhatsAppQuoteUrl } from "@/lib/whatsapp";
 import { useStore } from "./store-provider";
 import { getMessages } from "@/i18n/messages";
 
 export function ProductDetailClient({ product }: { product: PublicProductCardDTO }) {
-  const { locale, addOrUpdateItem, pinCode, supported } = useStore();
+  const { locale, pinCode, locality, supported, whatsappPhone } = useStore();
   const t = getMessages(locale);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const v = product.variants[selectedIdx] ?? product.variants[0]!;
   const [qtyStr, setQtyStr] = useState(v.minQty);
   const [error, setError] = useState("");
-  const [added, setAdded] = useState(false);
 
   const selectVariant = (idx: number) => {
     const next = product.variants[idx];
@@ -24,11 +23,7 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
     setSelectedIdx(idx);
     setQtyStr(next.minQty);
     setError("");
-    setAdded(false);
   };
-
-  const isDirect = v.mode === "DIRECT" && v.unitPricePaise !== null;
-  const priceNum = isDirect ? Math.round(Number(v.unitPricePaise)) : null;
 
   const stepQty = (dir: 1 | -1) => {
     setError("");
@@ -43,43 +38,31 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
     }
   };
 
-  const estSubtotal = (() => {
-    if (!isDirect || priceNum === null) return null;
-    try {
-      const q = new Decimal(qtyStr);
-      if (!q.isFinite() || q.lte(0)) return null;
-      return Math.round(q.mul(priceNum).toNumber());
-    } catch {
-      return null;
-    }
-  })();
-
-  const handleAdd = () => {
+  const handleWhatsAppQuote = () => {
     const check = validateQuantity(qtyStr, v.minQty, v.stepQty);
     if (!check.ok) {
       setError(check.message);
       return;
     }
     setError("");
-    addOrUpdateItem({
-      variantId: v.variantId,
-      sku: v.sku,
-      productSlug: product.slug,
-      name: product.name,
+    const waUrl = buildWhatsAppQuoteUrl({
+      phone: whatsappPhone,
+      productName: product.name,
       variantLabel: v.label,
-      unit: v.unit,
-      minQty: v.minQty,
-      stepQty: v.stepQty,
+      sku: v.sku,
       qty: check.qty.toString(),
-      mode: v.mode,
-      isDemo: v.isDemo,
+      unit: v.unit,
+      pinCode,
+      locality,
+      productSlug: product.slug,
+      locale,
     });
-    setAdded(true);
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      {/* Purchase / Quote Box — FIRST on mobile for thumb-reach (Mobbin Shipt PDP audit), sticky right column on desktop */}
+      {/* Quote Box — FIRST on mobile for thumb-reach, sticky right column on desktop */}
       <div className="order-1 lg:order-2 lg:col-span-5 space-y-4">
         <div className="bg-white rounded-2xl border border-[var(--border)] p-4 sm:p-5 space-y-4 lg:sticky lg:top-20">
           <div>
@@ -87,9 +70,9 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--brand-orange-soft)] text-[var(--brand-orange-action)]">
                 {product.categoryName}
               </span>
-              {v.isDemo && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                  Demo / Sample
+              {product.grade && (
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">
+                  {product.grade}
                 </span>
               )}
             </div>
@@ -125,11 +108,7 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
                           {opt.sku} · Min {opt.minQty} {opt.unit}
                         </div>
                       </div>
-                      <div className="text-right text-sm font-bold text-[var(--ink)] tabular-nums">
-                        {opt.mode === "DIRECT" && opt.unitPricePaise
-                          ? formatInrFromPaise(Math.round(Number(opt.unitPricePaise)))
-                          : "Quote"}
-                      </div>
+                      <span className="text-xs font-bold text-[#15803D]">Get Quote</span>
                     </button>
                   );
                 })}
@@ -137,38 +116,18 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
             </div>
           )}
 
-          {/* Price Breakdown */}
-          <div className="rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] p-3.5 space-y-1.5">
-            {isDirect && priceNum !== null ? (
-              <>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="font-display font-bold text-2xl text-[var(--ink)] tabular-nums">
-                    {formatInrFromPaise(priceNum)}
-                  </span>
-                  <span className="text-sm text-[var(--text-muted)]">/ {v.unit}</span>
-                </div>
-                <div className="text-xs text-[var(--text)]">
-                  {v.taxBasis === "INCLUSIVE" ? `Includes ${v.taxPercent}% GST` : `+ ${v.taxPercent}% GST extra`}
-                  {v.freightPaise !== null && ` · Zone freight ${formatInrFromPaise(v.freightPaise)}`}
-                </div>
-                {v.availableQty && (
-                  <div className="text-xs font-semibold text-[var(--success)]">
-                    PIN {pinCode}: {v.availableQty} {v.unit} available (sample)
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <div className="font-display font-bold text-lg text-[var(--ink)]">
-                  {t.product.rfqOnly}
-                </div>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {supported
-                    ? `Rates, GST and freight to PIN ${pinCode} are confirmed via supplier quotation.`
-                    : `PIN ${pinCode} is outside active coverage. Submit an enquiry for feasibility.`}
-                </p>
-              </>
-            )}
+          {/* Direct WhatsApp Quote Note */}
+          <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-1">
+            <div className="font-display font-bold text-base text-[var(--ink)]">
+              {locale === "ta" ? "WhatsApp-இல் நேரடி மேற்கோள்" : "Direct Quote on WhatsApp"}
+            </div>
+            <p className="text-xs text-[var(--text)]">
+              {supported
+                ? locale === "ta"
+                  ? `பொருள், அளவு மற்றும் PIN ${pinCode} (${locality}) விவரங்கள் தானாக WhatsApp செய்தியில் சேர்க்கப்படும்.`
+                  : `Your selected variant, quantity and PIN ${pinCode} (${locality}) are pre-filled directly in WhatsApp for a written rate, GST and freight quote.`
+                : `PIN ${pinCode} is outside default Chennai coverage — send your requirement on WhatsApp to confirm delivery feasibility.`}
+            </p>
           </div>
 
           {/* Direct Quantity Entry */}
@@ -198,7 +157,6 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
                 onChange={(e) => {
                   setQtyStr(e.target.value);
                   setError("");
-                  setAdded(false);
                 }}
                 className="flex-1 h-full text-center bg-white text-base font-bold text-[var(--ink)] tabular-nums border-x border-[var(--border)]"
               />
@@ -216,57 +174,22 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
                 {error}
               </p>
             )}
-            {estSubtotal !== null && !error && (
-              <div className="text-xs text-[var(--text-muted)] flex justify-between pt-0.5 tabular-nums">
-                <span>{t.product.subtotalEst} (before freight/tax if excl.):</span>
-                <strong className="text-[var(--ink)]">{formatInrFromPaise(estSubtotal)}</strong>
-              </div>
-            )}
           </div>
 
           <button
             type="button"
-            onClick={handleAdd}
-            disabled={v.stockStatus === "OUT_OF_STOCK"}
-            className={`w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 ${
-              added
-                ? "bg-[var(--success)] text-white"
-                : isDirect
-                  ? "bg-[var(--brand-orange-action)] hover:bg-[var(--brand-orange-action-hover)] text-white"
-                  : "bg-[var(--ink)] hover:bg-[var(--ink-soft)] text-white"
-            }`}
+            onClick={handleWhatsAppQuote}
+            className="w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors bg-[#15803D] hover:bg-[#166534] text-white"
           >
-            {added ? (
-              <>
-                <Check className="w-4.5 h-4.5" />
-                <span>{t.product.added}</span>
-              </>
-            ) : isDirect ? (
-              <>
-                <ShoppingCart className="w-4.5 h-4.5" />
-                <span>{t.product.addToCart}</span>
-              </>
-            ) : (
-              <>
-                <FileText className="w-4.5 h-4.5" />
-                <span>{t.product.addToQuote}</span>
-              </>
-            )}
+            <MessageCircle className="w-4.5 h-4.5 shrink-0" />
+            <span>
+              {locale === "ta" ? "WhatsApp-இல் மேற்கோள் பெறுக" : "Get Quote on WhatsApp"}
+            </span>
           </button>
-
-          {added && (
-            <Link
-              href="/cart"
-              className="w-full h-11 rounded-xl border border-[var(--border-strong)] bg-white hover:bg-[var(--surface-subtle)] text-sm font-bold text-[var(--ink)] flex items-center justify-center gap-2"
-            >
-              <span>{t.product.viewCart}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          )}
         </div>
       </div>
 
-      {/* Visual + Specifications — below buying controls on mobile, left column on desktop */}
+      {/* Visual + Specifications — below quote controls on mobile, left column on desktop */}
       <div className="order-2 lg:order-1 lg:col-span-7 space-y-4">
         <div className="bg-white rounded-2xl border border-[var(--border)] p-6 flex items-center justify-center aspect-[4/3] max-h-[340px] w-full">
           <img

@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Minus, Plus, Check, FileText, ShoppingCart } from "lucide-react";
+import { Minus, Plus, MessageCircle } from "lucide-react";
 import Decimal from "decimal.js";
 import type { PublicProductCardDTO, PublicVariantOfferDTO } from "@/modules/catalog/application/catalog-service";
-import { formatInrFromPaise, validateQuantity } from "@/modules/pricing/domain/money";
+import { validateQuantity } from "@/modules/pricing/domain/money";
+import { buildWhatsAppQuoteUrl } from "@/lib/whatsapp";
 import { useStore } from "./store-provider";
 import { getMessages } from "@/i18n/messages";
 
@@ -16,17 +17,13 @@ export function ProductCard({
   product: PublicProductCardDTO;
   eager?: boolean;
 }) {
-  const { locale, addOrUpdateItem } = useStore();
+  const { locale, pinCode, locality, whatsappPhone } = useStore();
   const t = getMessages(locale);
   const v: PublicVariantOfferDTO | undefined = product.variants[0];
   const [qtyStr, setQtyStr] = useState(v?.minQty ?? "1");
   const [error, setError] = useState("");
-  const [justAdded, setJustAdded] = useState(false);
 
   if (!v) return null;
-
-  const isDirect = v.mode === "DIRECT" && v.unitPricePaise !== null;
-  const pricePaiseNum = isDirect ? Math.round(Number(v.unitPricePaise)) : null;
 
   const stepQty = (dir: 1 | -1) => {
     setError("");
@@ -41,42 +38,31 @@ export function ProductCard({
     }
   };
 
-  const handleAdd = () => {
+  const handleWhatsAppQuote = () => {
     const check = validateQuantity(qtyStr, v.minQty, v.stepQty);
     if (!check.ok) {
       setError(check.message);
       return;
     }
     setError("");
-    addOrUpdateItem({
-      variantId: v.variantId,
-      sku: v.sku,
-      productSlug: product.slug,
-      name: product.name,
+    const waUrl = buildWhatsAppQuoteUrl({
+      phone: whatsappPhone,
+      productName: product.name,
       variantLabel: v.label,
-      unit: v.unit,
-      minQty: v.minQty,
-      stepQty: v.stepQty,
+      sku: v.sku,
       qty: check.qty.toString(),
-      mode: v.mode,
-      isDemo: v.isDemo,
+      unit: v.unit,
+      pinCode,
+      locality,
+      productSlug: product.slug,
+      locale,
     });
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1400);
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   };
-
-  const stockBadge =
-    v.stockStatus === "IN_STOCK"
-      ? { label: t.product.inStock, cls: "bg-[var(--success-soft)] text-[var(--success)]" }
-      : v.stockStatus === "LOW_STOCK"
-        ? { label: t.product.lowStock, cls: "bg-[var(--warning-soft)] text-[var(--warning)]" }
-        : v.stockStatus === "OUT_OF_STOCK"
-          ? { label: t.product.outOfStock, cls: "bg-[var(--error-soft)] text-[var(--error)]" }
-          : { label: t.product.onRequest, cls: "bg-[var(--surface-subtle)] text-[var(--text)]" };
 
   return (
     <article className="bg-white rounded-2xl border border-[var(--border)] overflow-hidden flex flex-col hover:border-[var(--border-strong)] hover:shadow-[0_6px_20px_-8px_rgba(15,23,42,0.12)] transition-all">
-      {/* Upper Showcase Area — Clean Horizontal on Mobile, Crisp Editorial Image Top on Desktop */}
+      {/* Upper Showcase Area */}
       <Link href={`/p/${product.slug}`} className="flex sm:flex-col items-stretch group">
         <div className="w-[100px] h-[100px] sm:w-full sm:h-[168px] bg-[#F1F5F9] shrink-0 overflow-hidden relative flex items-center justify-center border-r sm:border-r-0 sm:border-b border-[var(--border)]">
           <img
@@ -92,16 +78,13 @@ export function ProductCard({
               {product.grade}
             </span>
           )}
-          <span className={`hidden sm:inline-block absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm ${stockBadge.cls}`}>
-            {stockBadge.label}
+          <span className="hidden sm:inline-block absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm bg-emerald-50 text-emerald-800 border border-emerald-200">
+            {locale === "ta" ? "WhatsApp மேற்கோள்" : "WhatsApp Quote"}
           </span>
         </div>
 
         <div className="p-3 sm:px-3.5 sm:pt-3 sm:pb-2 min-w-0 flex-1 flex flex-col justify-center">
           <div className="flex sm:hidden items-center gap-1.5 flex-wrap mb-1">
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${stockBadge.cls}`}>
-              {stockBadge.label}
-            </span>
             {product.grade && (
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--brand-orange-soft)] text-[var(--brand-orange-action)]">
                 {product.grade}
@@ -122,26 +105,15 @@ export function ProductCard({
         </div>
       </Link>
 
-      {/* Price, Terms & Direct Quantity Action */}
+      {/* Quantity & WhatsApp Get Quote Action ONLY */}
       <div className="px-3 pb-3 sm:px-3.5 sm:pb-3.5 pt-2.5 mt-auto border-t border-[var(--border)] flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-2">
           <div className="min-w-0">
-            {isDirect && pricePaiseNum !== null ? (
-              <div className="flex items-baseline gap-1 flex-wrap">
-                <span className="font-display font-bold text-lg sm:text-xl text-[var(--ink)] tabular-nums">
-                  {formatInrFromPaise(pricePaiseNum)}
-                </span>
-                <span className="text-xs text-[var(--text-muted)] font-medium">/ {v.unit}</span>
-              </div>
-            ) : (
-              <div className="font-display font-bold text-sm text-[var(--ink)]">
-                {t.product.rfqOnly}
-              </div>
-            )}
+            <div className="font-display font-bold text-sm text-[var(--ink)]">
+              {locale === "ta" ? "உடனடி மேற்கோள்" : "Instant Quote on WhatsApp"}
+            </div>
             <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
-              {isDirect
-                ? `${v.taxBasis === "INCLUSIVE" ? t.product.taxInclusive : t.product.taxExclusive}${v.freightPaise !== null ? ` · ${t.product.freightLabel} ${formatInrFromPaise(v.freightPaise)}` : ""}`
-                : `${t.product.freightUnknown} · ${t.product.taxUnknown}`}
+              {locale === "ta" ? "தளத்திற்கேற்ற விலை & GST" : "Per-site rate, GST & delivery"}
             </div>
           </div>
           <div className="text-right shrink-0 text-[11px] text-[var(--text-muted)] tabular-nums">
@@ -185,32 +157,11 @@ export function ProductCard({
 
           <button
             type="button"
-            onClick={handleAdd}
-            disabled={v.stockStatus === "OUT_OF_STOCK"}
-            className={`flex-1 h-11 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 ${
-              justAdded
-                ? "bg-[var(--success)] text-white"
-                : isDirect
-                  ? "bg-[var(--brand-orange-action)] hover:bg-[var(--brand-orange-action-hover)] text-white"
-                  : "bg-[var(--ink)] hover:bg-[var(--ink-soft)] text-white"
-            }`}
+            onClick={handleWhatsAppQuote}
+            className="flex-1 h-11 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors bg-[#15803D] hover:bg-[#166534] text-white"
           >
-            {justAdded ? (
-              <>
-                <Check className="w-4 h-4" />
-                <span>{t.product.added}</span>
-              </>
-            ) : isDirect ? (
-              <>
-                <ShoppingCart className="w-4 h-4" />
-                <span>Add</span>
-              </>
-            ) : (
-              <>
-                <FileText className="w-4 h-4" />
-                <span>Quote</span>
-              </>
-            )}
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span>{locale === "ta" ? "மேற்கோள் பெறுக" : "Get Quote"}</span>
           </button>
         </div>
 

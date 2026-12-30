@@ -18,65 +18,30 @@ const STAGES = [
 export function CatalogFilterGrid({ products }: { products: PublicProductCardDTO[] }) {
   const { locale } = useStore();
   const [stage, setStage] = useState("all");
-  const [modeFilter, setModeFilter] = useState<"ALL" | "DIRECT" | "RFQ">("ALL");
-
-  const directCount = useMemo(
-    () => products.filter((p) => p.variants[0]?.mode === "DIRECT").length,
-    [products],
-  );
-  const rfqCount = useMemo(
-    () => products.filter((p) => p.variants[0]?.mode === "RFQ").length,
-    [products],
-  );
 
   const visible = useMemo(() => {
     const activeStage = STAGES.find((s) => s.id === stage);
     return products.filter((p) => {
-      const stageOk = !activeStage || activeStage.cats.length === 0 || activeStage.cats.includes(p.categorySlug);
-      const firstMode = p.variants[0]?.mode ?? "RFQ";
-      const modeOk = modeFilter === "ALL" || firstMode === modeFilter;
-      return stageOk && modeOk;
+      return !activeStage || activeStage.cats.length === 0 || activeStage.cats.includes(p.categorySlug);
     });
-  }, [products, stage, modeFilter]);
+  }, [products, stage]);
 
   return (
     <section aria-labelledby="popular-heading" className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h2 id="popular-heading" className="font-display font-bold text-xl sm:text-2xl text-[var(--ink)] tracking-tight">
             {locale === "ta" ? "பிரபல கட்டுமானப் பொருட்கள்" : "Building materials catalog"}
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             {locale === "ta"
-              ? "சரியான அலகுகள், குறைந்தபட்ச அளவு மற்றும் தள விலை"
-              : "Exact units, MOQs, tax basis and zone-verified delivery terms."}
+              ? "அளவைத் தேர்ந்தெடுத்து WhatsApp-இல் நேரடியாக மேற்கோள் பெறுங்கள்."
+              : "Choose your exact quantity and get a written quote directly on WhatsApp."}
           </p>
         </div>
-
-        {/* Direct vs Quote Mode Tabs */}
-        <div className="inline-flex p-1 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] self-start sm:self-auto shrink-0">
-          {[
-            { id: "ALL" as const, label: locale === "ta" ? `அனைத்தும் (${products.length})` : `All (${products.length})` },
-            { id: "DIRECT" as const, label: locale === "ta" ? `நேரடி (${directCount})` : `Direct (${directCount})` },
-            { id: "RFQ" as const, label: locale === "ta" ? `மேற்கோள் (${rfqCount})` : `Quote / Bulk (${rfqCount})` },
-          ].map((tab) => {
-            const active = modeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setModeFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
-                  active
-                    ? "bg-white text-[var(--ink)] shadow-sm"
-                    : "text-[var(--text-muted)] hover:text-[var(--ink)]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <span className="text-xs font-bold text-[var(--text-muted)] tabular-nums shrink-0">
+          {visible.length} {locale === "ta" ? "பொருட்கள்" : "products"}
+        </span>
       </div>
 
       {/* Construction Stage Horizontal Finder */}
@@ -112,10 +77,7 @@ export function CatalogFilterGrid({ products }: { products: PublicProductCardDTO
           <p className="font-semibold text-[var(--ink)]">No materials match this filter.</p>
           <button
             type="button"
-            onClick={() => {
-              setStage("all");
-              setModeFilter("ALL");
-            }}
+            onClick={() => setStage("all")}
             className="text-xs font-bold text-[var(--brand-orange-action)] underline"
           >
             Reset filters
