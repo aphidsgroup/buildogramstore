@@ -83,39 +83,44 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
             <p className="text-sm text-[var(--text-muted)] mt-1">{product.summary}</p>
           </div>
 
-          {/* Variant Comparison Selector */}
-          {product.variants.length > 1 && (
-            <div className="space-y-2">
-              <div className="text-xs font-bold text-[var(--text-muted)] uppercase">
-                {t.product.variants}
-              </div>
-              <div className="grid grid-cols-1 gap-2">
-                {product.variants.map((opt, idx) => {
-                  const sel = idx === selectedIdx;
-                  return (
-                    <button
-                      key={opt.variantId}
-                      type="button"
-                      onClick={() => selectVariant(idx)}
-                      className={`p-3 rounded-xl border text-left flex items-center justify-between transition-colors ${
-                        sel
-                          ? "border-[var(--brand-orange-action)] bg-[var(--brand-orange-soft)]"
-                          : "border-[var(--border)] hover:bg-[var(--surface-subtle)]"
-                      }`}
-                    >
-                      <div>
-                        <div className="text-sm font-bold text-[var(--ink)]">{opt.label}</div>
-                        <div className="text-xs text-[var(--text-muted)]">
-                          {opt.sku} · Min {opt.minQty} {opt.unit}
-                        </div>
-                      </div>
-                      <span className="text-xs font-bold text-[#15803D]">Get Quote</span>
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Variant Comparison Selector (shown clearly even for single-variant items) */}
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-[var(--text-muted)] uppercase">
+              {product.variants.length > 1
+                ? `${t.product.variants} (${product.variants.length})`
+                : locale === "ta"
+                  ? "தேர்ந்தெடுக்கப்பட்ட வகை"
+                  : "Selected Variant"}
             </div>
-          )}
+            <div className="grid grid-cols-1 gap-2">
+              {product.variants.map((opt, idx) => {
+                const sel = idx === selectedIdx;
+                return (
+                  <button
+                    key={opt.variantId}
+                    type="button"
+                    onClick={() => selectVariant(idx)}
+                    className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors ${
+                      sel
+                        ? "border-[#FC6E20] bg-[#FFF1E8]"
+                        : "border-[var(--border)] hover:bg-[var(--surface-subtle)]"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[var(--ink)]">{opt.label}</div>
+                      <div className="text-xs text-[var(--text-muted)]">
+                        {opt.sku} · Min {opt.minQty} {opt.unit}
+                        {opt.nominalMassKgPerM ? ` · ${opt.nominalMassKgPerM} kg/m` : ""}
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-[#15803D] shrink-0">
+                      {sel ? "Selected" : "Choose"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Direct WhatsApp Quote Note */}
           <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-1">
@@ -202,19 +207,19 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
 
         <div className="bg-white rounded-2xl border border-[var(--border)] p-4 space-y-3">
           <h2 className="font-display font-bold text-base text-[var(--ink)]">{t.product.specs}</h2>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <div className="border-b border-[var(--border)] pb-1.5">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+            <div className="border-b border-[var(--border)] pb-2">
               <dt className="text-xs text-[var(--text-muted)]">SKU</dt>
-              <dd className="font-semibold text-[var(--ink)] tabular-nums">{v.sku}</dd>
+              <dd className="font-semibold text-[var(--ink)] tabular-nums font-mono text-xs mt-0.5">{v.sku}</dd>
             </div>
-            <div className="border-b border-[var(--border)] pb-1.5">
+            <div className="border-b border-[var(--border)] pb-2">
               <dt className="text-xs text-[var(--text-muted)]">Selling unit</dt>
-              <dd className="font-semibold text-[var(--ink)]">{v.unit}</dd>
+              <dd className="font-semibold text-[var(--ink)] mt-0.5">{v.unit}</dd>
             </div>
             {Object.entries(v.specs).map(([key, val]) => (
-              <div key={key} className="border-b border-[var(--border)] pb-1.5">
+              <div key={key} className="border-b border-[var(--border)] pb-2">
                 <dt className="text-xs text-[var(--text-muted)]">{key}</dt>
-                <dd className="font-semibold text-[var(--ink)]">{String(val)}</dd>
+                <dd className="font-semibold text-[var(--ink)] mt-0.5 break-words">{String(val)}</dd>
               </div>
             ))}
           </dl>

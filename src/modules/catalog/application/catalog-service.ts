@@ -185,6 +185,7 @@ function mapProductToDTO(
     summaryEn: string;
     summaryTa: string;
     grade: string | null;
+    specsJson: unknown;
     isDemo: boolean;
     category: { slug: string; nameEn: string; nameTa: string };
     media: { url: string; altEn: string; altTa: string }[];
@@ -261,7 +262,16 @@ function mapProductToDTO(
         nominalMassKgPerM: v.nominalMassKgPerM?.toString() ?? null,
         defaultLengthM: v.defaultLengthM?.toString() ?? null,
         packNote: locale === "ta" ? v.packNoteTa : v.packNoteEn,
-        specs: (v.specsJson && typeof v.specsJson === "object" ? v.specsJson : {}) as Record<string, string>,
+        specs: {
+          ...(p.specsJson && typeof p.specsJson === "object" && !Array.isArray(p.specsJson)
+            ? (p.specsJson as Record<string, string>)
+            : {}),
+          ...(v.specsJson && typeof v.specsJson === "object" && !Array.isArray(v.specsJson)
+            ? (v.specsJson as Record<string, string>)
+            : {}),
+          ...(v.nominalMassKgPerM ? { "Nominal Mass": `${v.nominalMassKgPerM.toString()} kg/m` } : {}),
+          ...(v.defaultLengthM ? { "Standard Length": `${v.defaultLengthM.toString()} m` } : {}),
+        },
         mode: effectiveMode,
         unitPricePaise: offer && !isExpired && effectiveMode === "DIRECT" ? offer.unitPricePaise?.toString() ?? null : null,
         taxBasis: offer && !isExpired ? offer.taxBasis : "UNKNOWN",

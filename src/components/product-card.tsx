@@ -11,6 +11,12 @@ import { buildWhatsAppQuoteUrl } from "@/lib/whatsapp";
 import { useStore } from "./store-provider";
 import { getMessages } from "@/i18n/messages";
 
+function shortVariantChip(label: string): string {
+  // Turn "12 mm • 550SD • 12 m" -> "12 mm" or "600×200×150 mm (6\")" -> "6\" (150mm)" when compact
+  const first = label.split("•")[0]?.trim() || label;
+  return first.replace(/\s*\(L×H×T\)/i, "").trim();
+}
+
 export function ProductCard({
   product,
   eager = false,
@@ -20,11 +26,20 @@ export function ProductCard({
 }) {
   const { locale, pinCode, locality, whatsappPhone } = useStore();
   const t = getMessages(locale);
-  const v: PublicVariantOfferDTO | undefined = product.variants[0];
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const v: PublicVariantOfferDTO | undefined = product.variants[selectedIdx] ?? product.variants[0];
   const [qtyStr, setQtyStr] = useState(v?.minQty ?? "1");
   const [error, setError] = useState("");
 
   if (!v) return null;
+
+  const selectVariant = (idx: number) => {
+    const next = product.variants[idx];
+    if (!next) return;
+    setSelectedIdx(idx);
+    setQtyStr(next.minQty);
+    setError("");
+  };
 
   const stepQty = (dir: 1 | -1) => {
     setError("");
@@ -60,6 +75,13 @@ export function ProductCard({
     });
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
+
+  const keySpecBadge =
+    v.specs["Standard"] ||
+    v.specs["Nominal Mass"] ||
+    v.specs["Net Weight"] ||
+    v.specs["Dosage"] ||
+    null;
 
   return (
     <article className="bg-white rounded-2xl border border-[var(--border)] overflow-hidden flex flex-col hover:border-[#FDBA74] hover:shadow-[0_14px_30px_-14px_rgba(252,110,32,0.32)] transition-all">
@@ -97,14 +119,66 @@ export function ProductCard({
           </h3>
           <div className="flex items-center justify-between gap-2 mt-1 text-xs text-[var(--text-muted)]">
             <span className="truncate">{v.label}</span>
-            {product.variants.length > 1 && (
-              <span className="shrink-0 text-[11px] font-semibold text-[var(--brand-orange-action)]">
-                {product.variants.length} sizes
+            {v.nominalMassKgPerM && (
+              <span className="shrink-0 text-[10px] font-semibold text-slate-600 tabular-nums">
+                {v.nominalMassKgPerM} kg/m
               </span>
             )}
           </div>
         </div>
       </Link>
+
+      {/* Interactive Variant / Size / Spec Selector RIGHT ON EVERY CARD */}
+      <div className="px-3 sm:px-3.5 pt-2 pb-2 border-t border-[var(--border)] bg-[var(--canvas)]/60 space-y-1.5">
+        <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+          <span>
+            {product.variants.length > 1
+              ? locale === "ta"
+                ? `அளவு / வகை தேர்வு (${product.variants.length})`
+                : `Select size / variant (${product.variants.length})`
+              : locale === "ta"
+                ? "தர விவரம்"
+                : "Spec"}
+          </span>
+          {keySpecBadge && (
+            <span className="normal-case font-semibold text-slate-600 truncate max-w-[165px]">
+              {keySpecBadge}
+            </span>
+          )}
+        </div>
+
+        {product.variants.length > 1 ? (
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+            role="radiogroup"
+            aria-label={`Select variant for ${product.name}`}
+          >
+            {product.variants.map((opt, idx) => {
+              const active = idx === selectedIdx;
+              return (
+                <button
+                  key={opt.variantId}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => selectVariant(idx)}
+                  className={`shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-colors whitespace-nowrap ${
+                    active
+                      ? "bg-[#0F172A] text-white border-[#0F172A]"
+                      : "bg-white text-[var(--ink)] border-[var(--border-strong)] hover:border-[#FC6E20] hover:bg-[#FFF1E8]"
+                  }`}
+                >
+                  {shortVariantChip(opt.label)}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-[11px] font-semibold text-[var(--ink)] truncate">
+            {v.label} · <span className="font-mono text-[10px] text-[var(--text-muted)]">{v.sku}</span>
+          </div>
+        )}
+      </div>
 
       {/* Quantity & WhatsApp Get Quote Action ONLY */}
       <div className="px-3 pb-3 sm:px-3.5 sm:pb-3.5 pt-2.5 mt-auto border-t border-[var(--border)] flex flex-col gap-2.5">
@@ -113,8 +187,8 @@ export function ProductCard({
             <div className="font-display font-bold text-sm text-[var(--ink)]">
               {locale === "ta" ? "உடனடி மேற்கோள்" : "Instant Quote on WhatsApp"}
             </div>
-            <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
-              {locale === "ta" ? "தளத்திற்கேற்ற விலை & GST" : "Per-site rate, GST & delivery"}
+            <div className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+              {locale === "ta" ? "SKU:" : "SKU:"} <span className="font-mono">{v.sku}</span>
             </div>
           </div>
           <div className="text-right shrink-0 text-[11px] text-[var(--text-muted)] tabular-nums">
