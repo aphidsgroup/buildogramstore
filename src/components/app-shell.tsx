@@ -210,11 +210,11 @@ export function AppShell({
         )}
 
         {/* Row 1: Brand + Desktop Nav + (Desktop PIN/Cart/Account) + Language Toggle */}
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-[68px] flex items-center justify-between gap-2">
           {/* Left: Official BUILDOGRAM.store Logo Lockup */}
           <Link
             href="/"
-            className="flex items-center shrink-0 min-h-[40px] pr-1 rounded-lg"
+            className="flex items-center shrink-0 min-h-[44px] pr-1 rounded-lg"
             aria-label="BUILDOGRAM.store Home"
           >
             <img
@@ -222,7 +222,7 @@ export function AppShell({
               alt="BUILDOGRAM.store — Building Materials • Interiors • Hardware"
               width={960}
               height={191}
-              className="h-7 sm:h-[34px] w-auto object-contain shrink-0"
+              className="h-9 sm:h-[46px] lg:h-[50px] w-auto object-contain shrink-0"
             />
           </Link>
 

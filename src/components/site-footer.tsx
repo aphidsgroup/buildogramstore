@@ -23,7 +23,7 @@ export function SiteFooter({
         <div className="space-y-2.5 pb-4 sm:pb-0 border-b sm:border-b-0 border-slate-800">
           <Link
             href="/"
-            className="inline-block bg-white rounded-xl px-3 py-2 shadow-sm"
+            className="inline-block bg-white rounded-2xl px-3.5 py-2.5 shadow-sm"
             aria-label="BUILDOGRAM.store Home"
           >
             <img
@@ -31,7 +31,7 @@ export function SiteFooter({
               alt="BUILDOGRAM.store — Building Materials • Interiors • Hardware"
               width={960}
               height={191}
-              className="h-8 w-auto object-contain"
+              className="h-11 sm:h-12 w-auto object-contain"
             />
           </Link>
           <p className="text-xs leading-relaxed text-slate-300">
