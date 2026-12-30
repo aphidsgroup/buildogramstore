@@ -18,3 +18,7 @@ next-env.d.ts
 prisma/dev.db
 Buildogram-Store-Antigravity-Kit/
 public/catalog/gen-*.jpg
+.importer-data/
+catalogue-importer/reports/
+
+.vercel

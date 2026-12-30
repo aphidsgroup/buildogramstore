@@ -13,6 +13,7 @@ import {
   Newspaper,
   SearchCheck,
   Users,
+  DatabaseZap,
   ExternalLink,
   LogOut,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import { useStore } from "./store-provider";
 const NAV = [
   { href: "/ops", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/ops/products", label: "Products", icon: Package },
+  { href: "/ops/imports", label: "Catalogue Import", icon: DatabaseZap },
   { href: "/ops/categories", label: "Categories", icon: FolderTree },
   { href: "/ops/zones", label: "PINs & CSV", icon: MapPin },
   { href: "/ops/orders", label: "Orders", icon: ClipboardList },

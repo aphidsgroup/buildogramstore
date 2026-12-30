@@ -66,27 +66,34 @@ export function StoreProvider({
 
   // Load minimal non-sensitive draft list from localStorage on client mount
   useEffect(() => {
-    try {
-      const savedOwner = localStorage.getItem(`${DRAFT_STORAGE_KEY}_owner`);
-      if (initialUserId && savedOwner && savedOwner !== initialUserId) {
-        // Shared-device safety (B12): clear prior buyer's draft when another user signs in!
-        localStorage.removeItem(DRAFT_STORAGE_KEY);
-      }
-      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setItems(parsed);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const savedOwner = localStorage.getItem(`${DRAFT_STORAGE_KEY}_owner`);
+        if (initialUserId && savedOwner && savedOwner !== initialUserId) {
+          // Shared-device safety (B12): clear prior buyer's draft when another user signs in!
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
         }
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            setItems(parsed);
+          }
+        }
+        if (initialUserId) {
+          localStorage.setItem(`${DRAFT_STORAGE_KEY}_owner`, initialUserId);
+        }
+      } catch {
+        // ignore storage errors
       }
-      if (initialUserId) {
-        localStorage.setItem(`${DRAFT_STORAGE_KEY}_owner`, initialUserId);
-      }
-    } catch {
-      // ignore storage errors
-    }
-    setHydrated(true);
-    setIsOffline(!navigator.onLine);
+      setHydrated(true);
+      setIsOffline(!navigator.onLine);
+    });
+    return () => {
+      active = false;
+    };
   }, [initialUserId]);
 
   useEffect(() => {

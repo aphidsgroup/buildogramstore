@@ -1,0 +1,7 @@
+id,name,base_url,roles,status,enabled,terms_url,robots_checked_at,permission_evidence,rate_limit_ms,max_pages,decision_reason
+buildiyo-store,Buildiyo Store,https://buildiyo.store,research,DISABLED,false,https://buildiyo.store/policies/terms-of-service,2026-12-30T11:15:00Z,,3000,25,Competitor storefront — no written reuse or media license
+buildingneeds,BuildingNeeds,https://buildingneeds.in,research,DISABLED,false,https://buildingneeds.in/,2026-12-30T11:15:00Z,,3000,25,Competitor storefront — no written reuse or media license
+birla-pivot,Birla Pivot,https://www.birlapivot.com,research,DISABLED,false,,2026-12-30T11:15:00Z,,3000,25,No written permission or supplier feed agreement
+infra-market,Infra.Market,https://infra.market,,BLOCKED,false,https://infra.market/terms-and-conditions,2026-12-30T11:15:00Z,,5000,25,BLOCKED by Terms prohibiting data mining / robots / scraping
+material-depot,Material Depot,https://materialdepot.com,research,DISABLED,false,https://materialdepot.com/terms-and-conditions,2026-12-30T11:15:00Z,,3000,25,Competitor storefront — no written reuse or media license
+example-authorised-supplier,Example Approved Manufacturer Feed (Template),https://example-manufacturer.in,specification;media,DISABLED,false,https://example-manufacturer.in/partner-terms,,Signed dealer agreement ref #TBD,5000,25,Template row — replace with real signed agreement before enabling

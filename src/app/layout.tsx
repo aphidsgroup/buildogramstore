@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icons/icon-192.png", sizes: "192x192" }],
   },
-  robots: serverEnv.isProduction ? { index: true, follow: true } : { index: false, follow: false },
+  robots: process.env.APP_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

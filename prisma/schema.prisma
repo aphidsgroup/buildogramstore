@@ -1067,3 +1067,156 @@ model CmsPage {
 
   @@index([published, slug])
 }
+
+// ---------- Automated Catalogue Importer (Private Staging & Governance) ----------
+
+enum ImportBatchStatus {
+  PREVIEW
+  APPROVED
+  IMPORTED
+  PARTIAL
+  ROLLED_BACK
+  FAILED
+}
+
+enum ImportReviewDecision {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model ImportSource {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  name                String
+  baseUrl             String
+  allowedHostsJson    Json     @default("[]")
+  allowedPathsJson    Json     @default("[\"\/\"]")
+  termsUrl            String?
+  robotsUrl           String?
+  robotsCheckedAt     DateTime?
+  robotsSummary       String?
+  permissionEvidence  String?
+  rolesJson           Json     @default("[]")
+  status              String   @default("DISABLED")
+  enabled             Boolean  @default(false)
+  rateLimitMs         Int      @default(3000)
+  maxConcurrency      Int      @default(1)
+  maxPages            Int      @default(25)
+  decisionReason      String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model ImportBatch {
+  id                 String            @id @default(cuid())
+  code               String            @unique
+  envMode            String            @default("development")
+  isFixture          Boolean           @default(true)
+  status             ImportBatchStatus @default(PREVIEW)
+  countsJson         Json              @default("{}")
+  sourceAuditJson    Json              @default("[]")
+  reportDir          String?
+  createdById        String?
+  appliedAt          DateTime?
+  rolledBackAt       DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  candidates      ImportCandidate[]
+  researchRecords ImportResearchRecord[]
+  approvalEvents  ImportApprovalEvent[]
+
+  @@index([status, createdAt])
+}
+
+model ImportResearchRecord {
+  id            String   @id @default(cuid())
+  batchId       String
+  sourceId      String
+  sourceUrl     String
+  capturedAt    DateTime @default(now())
+  rawTitle      String?
+  rawJsonLdJson Json?
+  rawSpecsJson  Json?
+  blockedReason String?
+  isFixture     Boolean  @default(true)
+
+  batch ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId, sourceId])
+}
+
+model ImportCandidate {
+  id                   String               @id @default(cuid())
+  batchId              String
+  externalKey          String
+  productIdentityKey   String
+  variantKey           String
+  sourceId             String
+  sourceRole           String
+  sourceUrl            String
+  capturedAt           DateTime
+  isFixture            Boolean              @default(true)
+  categorySlug         String
+  brand                String?
+  manufacturer         String?
+  productFamily        String?
+  modelOrMpn           String?
+  gtin                 String?
+  grade                String?
+  cementType           String?
+  densityClass         String?
+  bagWeightKg          Decimal?             @db.Decimal(10, 3)
+  dimensionsJson       Json                 @default("{}")
+  packSize             String?
+  sellingUnit          String?
+  baseUnit             String?
+  rawSpecsJson         Json                 @default("{}")
+  standardsJson        Json                 @default("[]")
+  evidenceJson         Json                 @default("[]")
+  generatedJson        Json?
+  mediaJson            Json?
+  conflictsJson        Json                 @default("[]")
+  warningsJson         Json                 @default("[]")
+  duplicateOfSku       String?
+  missingPrice         Boolean              @default(true)
+  purchaseMode         PurchaseMode         @default(RFQ)
+  status               String               @default("PENDING_REVIEW")
+  taReviewRequired     Boolean              @default(true)
+  reviewerDecision     ImportReviewDecision @default(PENDING)
+  reviewedById         String?
+  reviewedAt           DateTime?
+  reviewNote           String?
+  importedProductId    String?
+  importedVariantId    String?
+  importedMediaId      String?
+  importedProductStamp DateTime?
+  importedVariantStamp DateTime?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  batch          ImportBatch           @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  approvalEvents ImportApprovalEvent[]
+
+  @@unique([batchId, externalKey])
+  @@index([batchId, status])
+  @@index([variantKey])
+  @@index([reviewerDecision])
+}
+
+model ImportApprovalEvent {
+  id          String   @id @default(cuid())
+  batchId     String
+  candidateId String?
+  actorId     String?
+  action      String
+  note        String?
+  payloadJson Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  batch     ImportBatch      @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  candidate ImportCandidate? @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([batchId, createdAt])
+}

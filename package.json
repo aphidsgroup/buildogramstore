@@ -21,7 +21,13 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:verify": "tsx prisma/verify-db.ts"
+    "db:verify": "tsx prisma/verify-db.ts",
+    "catalogue:audit": "tsx catalogue-importer/cli.ts audit",
+    "catalogue:pilot": "tsx catalogue-importer/cli.ts pilot",
+    "catalogue:review": "tsx catalogue-importer/cli.ts review",
+    "catalogue:import": "tsx catalogue-importer/cli.ts import",
+    "catalogue:rollback": "tsx catalogue-importer/cli.ts rollback",
+    "catalogue:test": "tsx catalogue-importer/cli.ts test"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
@@ -43,7 +49,12 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.1.6",
     "@types/react-dom": "19.1.5",
+    "cheerio": "1.2.0",
+    "crawlee": "3.18.4",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
     "prisma": "6.19.3",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.16",
     "typescript": "5.8.3",
