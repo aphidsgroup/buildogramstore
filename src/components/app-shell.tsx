@@ -188,10 +188,10 @@ export function AppShell({
       {/* Honest Demo Banner (never rendered in production when ENABLE_DEMO_DATA=false) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[var(--border)]">
         {isDemo && (
-          <div className="bg-[#0F172A] text-[#F8FAFC] text-[11px] sm:text-xs px-3 py-1.5 text-center font-medium">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="bg-[#0F172A] text-[#F8FAFC] text-[10px] sm:text-xs px-3 py-1 text-center font-medium leading-tight">
+            <span className="inline-flex items-center gap-1.5 max-w-full">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FC6E20] shrink-0" aria-hidden="true" />
-              {t.demoBanner}
+              <span className="truncate">{t.demoBanner}</span>
             </span>
           </div>
         )}
@@ -207,15 +207,16 @@ export function AppShell({
           </div>
         )}
 
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+        {/* Row 1: Brand + Desktop Nav + (Desktop PIN/Cart/Account) + Language Toggle */}
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
           {/* Left: Authentic Buildogram Mark + Wordmark */}
           <Link
             href="/"
-            className="flex items-center gap-2 shrink-0 min-h-[44px] pr-1 rounded-lg"
+            className="flex items-center gap-2 shrink-0 min-h-[40px] pr-1 rounded-lg"
           >
-            <BuildogramMark size={30} />
+            <BuildogramMark size={26} />
             <div className="leading-none">
-              <div className="font-display font-bold text-[15px] sm:text-[17px] text-[var(--ink)] tracking-tight">
+              <div className="font-display font-bold text-[15px] sm:text-[17px] text-[var(--ink)] tracking-tight whitespace-nowrap">
                 BUILDOGRAM<span className="text-[var(--brand-orange-action)]">.store</span>
               </div>
               <div className="hidden sm:block text-[10px] text-[var(--text-muted)] font-medium mt-0.5">
@@ -266,8 +267,8 @@ export function AppShell({
             )}
           </nav>
 
-          {/* Right: Site/PIN Pill + Language Toggle + Desktop Cart/Account */}
-          <div className="flex items-center gap-1.5 min-w-0">
+          {/* Right: Desktop PIN Pill + Language Toggle + Desktop Cart/Account */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -275,7 +276,7 @@ export function AppShell({
                 setPinError("");
                 setPinSheetOpen(true);
               }}
-              className={`flex items-center gap-1 px-2.5 min-h-[38px] rounded-full border text-left transition-colors max-w-[175px] sm:max-w-[230px] ${
+              className={`hidden sm:flex items-center gap-1 px-2.5 min-h-[38px] rounded-full border text-left transition-colors max-w-[230px] ${
                 supported
                   ? "bg-[var(--surface-subtle)] border-[var(--border)] hover:border-[var(--border-strong)]"
                   : "bg-[var(--error-soft)] border-red-200 text-[var(--error)]"
@@ -289,7 +290,7 @@ export function AppShell({
               />
               <span className="truncate text-xs font-semibold text-[var(--ink)] tabular-nums">
                 {pinCode}
-                <span className="hidden sm:inline font-normal text-[var(--text-muted)]">
+                <span className="font-normal text-[var(--text-muted)]">
                   {" · "}
                   {locality}
                 </span>
@@ -300,10 +301,10 @@ export function AppShell({
             <button
               type="button"
               onClick={toggleLanguage}
-              className="flex items-center gap-1 px-2.5 min-h-[38px] rounded-full border border-[var(--border)] bg-white hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink)] shrink-0"
+              className="flex items-center gap-1 px-2.5 min-h-[34px] sm:min-h-[38px] rounded-full border border-[var(--border)] bg-white hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink)] shrink-0 whitespace-nowrap"
               title={`Switch language to ${t.common.languageSwitch}`}
             >
-              <Globe className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+              <Globe className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
               <span>{locale === "en" ? "தமிழ்" : "EN"}</span>
             </button>
 
@@ -328,6 +329,34 @@ export function AppShell({
               <User className="w-4 h-4" />
             </Link>
           </div>
+        </div>
+
+        {/* Row 2 (Mobile-Only): Full-Width Native Delivery PIN / Locality Strip */}
+        <div className="sm:hidden border-t border-[var(--border)] bg-[var(--surface-subtle)]/80 px-3">
+          <button
+            type="button"
+            onClick={() => {
+              setPinInput(pinCode);
+              setPinError("");
+              setPinSheetOpen(true);
+            }}
+            className="w-full h-9 flex items-center justify-between gap-2 text-left"
+            title={`${t.deliverTo} ${pinCode}`}
+          >
+            <span className="flex items-center gap-1.5 min-w-0 text-xs">
+              <MapPin
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  supported ? "text-[var(--brand-orange-action)]" : "text-[var(--error)]"
+                }`}
+              />
+              <span className="font-bold text-[var(--ink)] tabular-nums shrink-0">{pinCode}</span>
+              <span className="text-[var(--text-muted)] truncate">{locality}</span>
+            </span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--brand-orange-action)] shrink-0">
+              <span>{locale === "en" ? "Change" : "மாற்று"}</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </span>
+          </button>
         </div>
       </header>
 
