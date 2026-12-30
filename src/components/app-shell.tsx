@@ -18,7 +18,6 @@ import {
   Globe,
   RefreshCw,
 } from "lucide-react";
-import { BuildogramLogo } from "./buildogram-mark";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { useStore } from "./store-provider";
 import { normalizeWhatsAppDigits } from "@/lib/whatsapp";
@@ -212,12 +211,19 @@ export function AppShell({
 
         {/* Row 1: Brand + Desktop Nav + (Desktop PIN/Cart/Account) + Language Toggle */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
-          {/* Left: Official Buildogram Store Logo Lockup */}
+          {/* Left: Official BUILDOGRAM.store Logo Lockup */}
           <Link
             href="/"
             className="flex items-center shrink-0 min-h-[40px] pr-1 rounded-lg"
+            aria-label="BUILDOGRAM.store Home"
           >
-            <BuildogramLogo className="h-[26px] sm:h-[34px] w-auto" />
+            <img
+              src="/brand/buildogram-store-logo.png"
+              alt="BUILDOGRAM.store — Building Materials • Interiors • Hardware"
+              width={960}
+              height={191}
+              className="h-7 sm:h-[34px] w-auto object-contain shrink-0"
+            />
           </Link>
 
           {/* Desktop Inline Navigation */}
