@@ -216,7 +216,7 @@ export default async function HomePage() {
               title: locale === "ta" ? "சரியான தரம் & PIN தேர்வு" : "Pick exact grade & site PIN",
               desc:
                 locale === "ta"
-                  ? "Fe500D, Fe550D, M-Sand, P-Sand, 20மிமீ ஜல்லி ஆகியவற்றை தனித்தனியாகத் தேடி அளவை உள்ளிடவும்."
+                  ? "Fe550D, M-Sand, P-Sand, 20மிமீ ஜல்லி ஆகியவற்றை தனித்தனியாகத் தேடி அளவை உள்ளிடவும்."
                   : "Search by grade, diameter or Tamil term. Type exact quantities (like 250 bags or 3.5 m³) validated against MOQ and step rules.",
             },
             {

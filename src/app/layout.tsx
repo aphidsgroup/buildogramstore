@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     template: "%s | Buildogram.store",
   },
   description:
-    "Engineer-led construction materials store for Chennai. Order cement, TMT Fe500D steel, M-Sand, P-Sand, jalli, AAC blocks, RMC & finishing items with transparent per-site pricing.",
+    "Engineer-led construction materials store for Chennai. Compare IS-grade cement, TMT Fe550D steel, M-Sand, P-Sand, jalli, AAC blocks, RMC & finishing items with transparent per-site quotes.",
   applicationName: "Buildogram.store",
   manifest: "/manifest.webmanifest",
   icons: {

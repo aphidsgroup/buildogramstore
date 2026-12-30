@@ -5,7 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import Decimal from "decimal.js";
 import type { PublicProductCardDTO } from "@/modules/catalog/application/catalog-service";
-import { validateQuantity } from "@/modules/pricing/domain/money";
+import { isSealedPackUnit, validateQuantity } from "@/modules/pricing/domain/money";
 import { buildWhatsAppQuoteUrl } from "@/lib/whatsapp";
 import { useStore } from "./store-provider";
 import { getMessages } from "@/i18n/messages";
@@ -40,7 +40,7 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
   };
 
   const handleWhatsAppQuote = () => {
-    const check = validateQuantity(qtyStr, v.minQty, v.stepQty);
+    const check = validateQuantity(qtyStr, v.minQty, v.stepQty, v.unit);
     if (!check.ok) {
       setError(check.message);
       return;
@@ -60,6 +60,22 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
     });
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
+
+  const activeImageUrl = v.imageUrl || product.imageUrl;
+  const pdpNetPack = (() => {
+    if (!isSealedPackUnit(v.unit)) return null;
+    const qty = Number(qtyStr);
+    if (!Number.isInteger(qty) || qty <= 0) return null;
+    const m = v.label.match(/(\d+(?:\.\d+)?)\s*(ml|l|litre|kg|g|m|sq\.?\s*ft|sqft)\b/i);
+    if (!m) return null;
+    const perPack = new Decimal(m[1]!);
+    const rawU = m[2]!.toLowerCase();
+    const normU = rawU === "litre" ? "L" : rawU === "l" ? "L" : rawU === "ml" ? "ml" : rawU === "sqft" ? "sq.ft" : rawU;
+    const total = perPack.mul(qty);
+    return normU === "ml" && total.gte(1000)
+      ? `${qty} × ${perPack.toString()} ml = ${total.div(1000).toString()} L`
+      : `${qty} × ${perPack.toString()} ${normU} = ${total.toString()} ${normU}`;
+  })();
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -175,6 +191,11 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
                 <Plus className="w-4.5 h-4.5" />
               </button>
             </div>
+            {pdpNetPack && !error && (
+              <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 tabular-nums">
+                Net total: {pdpNetPack}
+              </p>
+            )}
             {error && (
               <p className="text-xs font-medium text-[var(--error)]" role="alert">
                 {error}
@@ -199,9 +220,9 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
       <div className="order-2 lg:order-1 lg:col-span-7 space-y-4">
         <div className="bg-white rounded-2xl border border-[var(--border)] p-6 flex items-center justify-center aspect-[4/3] max-h-[340px] w-full">
           <img
-            src={product.imageUrl}
+            src={activeImageUrl}
             alt={product.imageAlt}
-            className="h-full max-h-[260px] object-contain"
+            className="h-full max-h-[280px] w-full object-contain"
           />
         </div>
 

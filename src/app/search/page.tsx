@@ -69,7 +69,7 @@ export default async function SearchPage({
             No exact match found for “{q}”
           </h2>
           <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto">
-            Try searching by grade (Fe500D, PPC, M20), diameter (12mm, 20mm), or Tamil terms (ஜல்லி, கம்பி). Or submit this item as a custom RFQ.
+            Try searching by grade (Fe550D, PPC, M20), diameter (12mm, 20mm), or Tamil terms (ஜல்லி, கம்பி). Or submit this item as a custom RFQ.
           </p>
           <Link
             href="/quotes/new"

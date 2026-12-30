@@ -7,12 +7,15 @@ import { useStore } from "./store-provider";
 import { getMessages } from "@/i18n/messages";
 
 const QUICK_CHIPS = [
-  { label: "12mm Fe500D", q: "12mm Fe500D" },
+  { label: "12mm Fe550D", q: "12mm Fe550D" },
   { label: "PPC Cement", q: "PPC Cement" },
   { label: "M-Sand", q: "M-Sand" },
   { label: "20mm Jalli", q: "20mm jalli" },
   { label: "ஜல்லி", q: "ஜல்லி" },
+  { label: "கம்பி", q: "கம்பி" },
   { label: "AAC Block", q: "AAC block" },
+  { label: "Dr. Fixit", q: "Dr. Fixit" },
+  { label: "1.5 mm²", q: "1.5 sqmm" },
 ];
 
 export function SearchBar({ initialQuery = "", showChips = false }: { initialQuery?: string; showChips?: boolean }) {

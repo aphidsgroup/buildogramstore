@@ -313,7 +313,7 @@ export function OpsProductsClient({
             <select value={createForm.categoryId} onChange={(e) => setCreateForm({ ...createForm, categoryId: e.target.value })} className="h-10 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)]">
               {categories.map((c) => <option key={c.id} value={c.id}>{c.nameEn}</option>)}
             </select>
-            <input placeholder="Grade / Standard (e.g. Fe500D)" value={createForm.grade} onChange={(e) => setCreateForm({ ...createForm, grade: e.target.value })} className="h-10 px-3 rounded-xl border border-[var(--border-strong)]" />
+            <input placeholder="Grade / Standard (e.g. Fe550D)" value={createForm.grade} onChange={(e) => setCreateForm({ ...createForm, grade: e.target.value })} className="h-10 px-3 rounded-xl border border-[var(--border-strong)]" />
             <input required placeholder="SKU (e.g. CHN-C05)" value={createForm.sku} onChange={(e) => setCreateForm({ ...createForm, sku: e.target.value })} className="h-10 px-3 rounded-xl border border-[var(--border-strong)] font-mono" />
             <input required placeholder="Variant label (e.g. 50 kg Bag)" value={createForm.variantLabelEn} onChange={(e) => setCreateForm({ ...createForm, variantLabelEn: e.target.value })} className="h-10 px-3 rounded-xl border border-[var(--border-strong)]" />
             <input required placeholder="Unit (bag, kg, CFT, piece, m3)" value={createForm.unit} onChange={(e) => setCreateForm({ ...createForm, unit: e.target.value })} className="h-10 px-3 rounded-xl border border-[var(--border-strong)]" />

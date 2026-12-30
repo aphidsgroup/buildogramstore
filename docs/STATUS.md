@@ -1,5 +1,39 @@
 # Current handoff
 
+**Date** • 2026-12-31  
+**Phase** • Chennai Catalogue Expansion Promoted to Live Staging (`https://www.buildogram.store`)  
+**State** • Promoted into staging Neon `public.*` (`14` categories, `53` real families, `132` variants, `0` invented prices, `16` cross-brand generic placeholders replaced with honest `/catalog/photo-pending.svg`). Code pushed to `main` to deploy on Vercel (`APP_ENV=staging`, `ENABLE_DEMO_DATA=false`). Isolated preview schema `catalogue_exp_dev` retained for reference (drop anytime via `DROP SCHEMA IF EXISTS catalogue_exp_dev CASCADE;`).
+
+## Chennai Catalogue Expansion — Isolated Preview (2026-12-31)
+
+- **Before → After (Isolated `catalogue_exp_dev` vs. Read-Only Live Baseline)**:
+  - Categories: **`12 → 14`** (`+plywood-boards`, `+power-tools`)
+  - Active Product Families: **`22 → 53`** (`+31` new verified families)
+  - Active Variants / SKUs: **`58 → 132`** (`+74` new verified variants, including ARS `20/25/32 mm`, Dr. Fixit `200 ml/10 L/50 L`, Renacon `125 mm` block)
+  - Idempotent rerun (Pass 2 & full second script run): **`0` duplicate products / `0` duplicate variants**
+  - Cross-brand generic placeholder reuse violations: **`16 → 0`** (all `47` branded families use honest `/catalog/photo-pending.svg`; `6` unbranded commodity families keep clearly labeled illustrative studio references)
+  - Authorised brand retail pack photos matched: **`0`** (strictly zero hotlinking, watermark removal, or fake branded lookalikes; supplier-ready 132-row `missing-media.csv` delivered)
+  - Queue rows held / quarantined / pending supplier confirmation: **`13 / 52`** (e.g., LCC solid blocks dimension conflict quarantined, SLN bricks, hollow blocks, Coromandel OPC grade, Maha HD+, HW220/HW305, VSI sand sieve certs)
+- **Bug Fixes Applied**:
+  - Separated `ramco-hard-worker` brand slug from `ramco` so Ramco Supergrade & Supercrete keep brand `Ramco`.
+  - Fixed `normaliseSearchTerm` (`1.5 mm²` → `1.5sqmm`, Tamil `கம்பி`/`செங்கல்`/`சிமெண்ட்`/`ஜல்லி`) in [search.ts](file:///D:/Buildogram%20Store%20Web/src/modules/catalog/domain/search.ts).
+  - Enforced strict grade & dimension filtering in [catalog-service.ts](file:///D:/Buildogram%20Store%20Web/src/modules/catalog/application/catalog-service.ts) so searching `12mm Fe500D` returns `0` results (never substitutes `Fe550D`), while `12mm Fe550D` returns all `9` mills (`ARS` and `ARS CRS` kept distinct).
+  - Enforced integer-only sealed packs (`bag`, `can`, `pail`, `drum`, `carton`, `box`, `coil`, `piece`, `nos`, `sheet`, `kit`, `set`, `bottle`, `pack`) with net pack total (`2 × 200 ml = 400 ml`) in [money.ts](file:///D:/Buildogram%20Store%20Web/src/modules/pricing/domain/money.ts), [product-card.tsx](file:///D:/Buildogram%20Store%20Web/src/components/product-card.tsx), and [product-detail-client.tsx](file:///D:/Buildogram%20Store%20Web/src/components/product-detail-client.tsx); removed duplicated `activeImageUrl`/`pdpNetPack` declarations inside `.map()`; switched product cards to `object-contain` so tall bags are never cropped.
+  - Updated search placeholder, SEO/manifest descriptions, RFQ default spec, empty-state hint, and quick search chips (`Fe500D` → `Fe550D`; added `கம்பி`, `Dr. Fixit`, `1.5 mm²`) across [messages.ts](file:///D:/Buildogram%20Store%20Web/src/i18n/messages.ts), [search-bar.tsx](file:///D:/Buildogram%20Store%20Web/src/components/search-bar.tsx), [search/page.tsx](file:///D:/Buildogram%20Store%20Web/src/app/search/page.tsx), [quotes/new/page.tsx](file:///D:/Buildogram%20Store%20Web/src/app/quotes/new/page.tsx), [layout.tsx](file:///D:/Buildogram%20Store%20Web/src/app/layout.tsx), [manifest.ts](file:///D:/Buildogram%20Store%20Web/src/app/manifest.ts), [cms.ts](file:///D:/Buildogram%20Store%20Web/src/lib/cms.ts), [page.tsx](file:///D:/Buildogram%20Store%20Web/src/app/page.tsx), and [ops-products-client.tsx](file:///D:/Buildogram%20Store%20Web/src/components/ops-products-client.tsx).
+- **Verification Evidence (2026-12-31)**:
+  - `pnpm lint` ✅ (`0` errors, `0` warnings)
+  - `pnpm typecheck` ✅ (`0` errors)
+  - `pnpm vitest run tests/unit/` ✅ (`4/4` files, `25/25` tests passed)
+  - `pnpm build` ✅ (Next.js 16.5.3 compiled cleanly in 4.9s)
+  - Playwright against isolated `http://localhost:3100` (`catalogue_exp_dev`) ✅: PINs `600089`/`600040` supported, `600999` unsupported; `12mm Fe500D` (`0`, `fe550Leaked: false`), `12mm Fe550D` (`9`), `கம்பி` (`9`), `1.5 mm²` (`3`); Dr. Fixit `200 ml` rejects `1.5` & displays `2 × 200 ml = 400 ml` + captured WhatsApp draft; 7/7 expansion PDPs `HTTP 200` with `/catalog/photo-pending.svg` & `9–13` spec rows; `axe` `0` violations across desktop EN home, PDP, and mobile TA home.
+  - Reports: [before-after-report.md](file:///D:/Buildogram%20Store%20Web/catalogue-importer/expansion/reports/before-after-report.md), [before-after-report.json](file:///D:/Buildogram%20Store%20Web/catalogue-importer/expansion/reports/before-after-report.json), [evidence-and-conflicts.csv](file:///D:/Buildogram%20Store%20Web/catalogue-importer/expansion/reports/evidence-and-conflicts.csv), [missing-media.csv](file:///D:/Buildogram%20Store%20Web/catalogue-importer/expansion/reports/missing-media.csv), [retryable-import-package.json](file:///D:/Buildogram%20Store%20Web/catalogue-importer/expansion/reports/retryable-import-package.json), [contact-sheet.html](file:///D:/Buildogram%20Store%20Web/catalogue-importer/expansion/reports/contact-sheet.html), [CATALOGUE-GAP-AUDIT.md](file:///D:/Buildogram%20Store%20Web/docs/CATALOGUE-GAP-AUDIT.md).
+  - Screenshots: [exp-home-en-1440.png](file:///D:/Buildogram%20Store%20Web/docs/qa/exp-home-en-1440.png), [exp-home-ta-390.png](file:///D:/Buildogram%20Store%20Web/docs/qa/exp-home-ta-390.png), [exp-search-fe550d-1440.png](file:///D:/Buildogram%20Store%20Web/docs/qa/exp-search-fe550d-1440.png), [exp-pdp-drfixit-1440.png](file:///D:/Buildogram%20Store%20Web/docs/qa/exp-pdp-drfixit-1440.png), [exp-contact-sheet-1440.png](file:///D:/Buildogram%20Store%20Web/docs/qa/exp-contact-sheet-1440.png).
+- **Exact Next Step**: Upload supplier-authorised retail pack photos from [missing-media.csv](file:///D:/Buildogram%20Store%20Web/catalogue-importer/expansion/reports/missing-media.csv) (replacing `/catalog/photo-pending.svg` per SKU as rights are secured), confirm the 13 held/quarantined queue items with dealers/suppliers, and complete business/legal launch inputs (seller GSTIN, HSN/GST rates, live freight tariffs, policies) before flipping `APP_ENV=production`.
+
+---
+
+## Previous Live Staging State (2026-12-30)
+
 **Date** • 2026-12-30  
 **Phase** • Live Staging on `https://www.buildogram.store` + Automated Catalogue Importer Implemented Locally  
 **State** • Storefront + PWA + Better Auth + Neon PostgreSQL 18.7 + Cloudinary + standalone `/ops` Admin Dashboard live at `https://www.buildogram.store` (`APP_ENV=staging`, `ENABLE_DEMO_DATA=true`, `robots.txt` `Disallow: /`). Local **open-source automated Catalogue Importer** implemented (`crawlee@3.18.4`, `cheerio@1.2.0`, `playwright@1.66.1`, `sharp@0.35.6`) — **NOT deployed to production and zero production data modified**.

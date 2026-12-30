@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450" role="img" aria-label="Verified specification — authorised product photo pending">
+  <rect width="600" height="450" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="552" height="402" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="10 8"/>
+  <g transform="translate(260, 125)">
+    <rect x="0" y="0" width="80" height="64" rx="10" fill="#FFF1E8" stroke="#FDBA74" stroke-width="2.5"/>
+    <circle cx="24" cy="22" r="7" fill="#FC6E20"/>
+    <path d="M10 52 L32 30 L48 44 L60 32 L70 52 Z" fill="#FC6E20" opacity="0.8"/>
+  </g>
+  <text x="300" y="232" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#0F172A">Authorised Photo Pending</text>
+  <text x="300" y="262" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#475569">Neutral fallback — exact brand packaging photo requested</text>
+  <rect x="202" y="286" width="196" height="30" rx="15" fill="#FFF1E8" stroke="#FDBA74"/>
+  <text x="300" y="306" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#B43406">NO GENERIC / FAKE LOOKALIKE</text>
+</svg>

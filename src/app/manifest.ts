@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buildogram.store — Construction Materials",
     short_name: "Buildogram",
     description:
-      "Chennai-first construction materials store by Buildogram. Search cement, TMT Fe500D steel, M-Sand, P-Sand, jalli, AAC blocks & finishing items with transparent per-site pricing.",
+      "Chennai-first construction materials store by Buildogram. Search cement, TMT Fe550D steel, M-Sand, P-Sand, jalli, AAC blocks & finishing items with transparent per-site quotes.",
     start_url: "/",
     scope: "/",
     display: "standalone",

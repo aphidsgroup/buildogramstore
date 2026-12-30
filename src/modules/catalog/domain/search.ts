@@ -6,19 +6,25 @@ export function normaliseSearchTerm(input: string): string {
   return input
     .toLowerCase()
     .replace(/மி\.?\s*மீ\.?|மிமீ/g, "mm")
-    .replace(/(\d+)\s*mm\b/g, "$1mm")
+    .replace(/(\d+(?:\.\d+)?)\s*(?:mm²|sq\.?\s*mm|sqmm)(?=\s|$|[^a-z0-9])/g, "$1sqmm")
+    .replace(/(\d+(?:\.\d+)?)\s*mm\b/g, "$1mm")
     .replace(/m[\s-]*sand/g, "msand")
     .replace(/p[\s-]*sand/g, "psand")
     .replace(/\bjelly\b/g, "jalli")
+    .replace(/\bkambi\b/g, "tmt")
+    .replace(/கம்பி/g, "tmt")
+    .replace(/செங்கல்/g, "brick")
+    .replace(/சிமெண்ட்/g, "cement")
+    .replace(/ஜல்லி/g, "jalli")
     .replace(/\brod\b|\bbar\b|\bsariya\b/g, "tmt")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-/** Extract dimension tokens (like "12mm", "20mm") so exact grades/sizes are never confused. */
+/** Extract dimension tokens (like "12mm", "20mm", "1.5sqmm") so exact sizes are never confused. */
 export function extractDimensionTokens(query: string): string[] {
   const norm = normaliseSearchTerm(query);
-  const matches = norm.match(/\b\d+mm\b/g);
+  const matches = norm.match(/\b\d+(?:\.\d+)?(?:mm|sqmm)\b/g);
   return matches ? [...new Set(matches)] : [];
 }
 

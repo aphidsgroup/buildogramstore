@@ -54,6 +54,7 @@ export interface PublicVariantOfferDTO {
   availableQty: string | null;
   sellerName: string | null;
   isDemo: boolean;
+  imageUrl?: string | null;
 }
 
 export interface PublicProductCardDTO {
@@ -287,6 +288,13 @@ function mapProductToDTO(
         availableQty: stock ? stock.availableQty.toString() : null,
         sellerName: offer && !isExpired ? offer.seller.legalName : null,
         isDemo: v.isDemo,
+        imageUrl:
+          v.specsJson &&
+          typeof v.specsJson === "object" &&
+          !Array.isArray(v.specsJson) &&
+          typeof (v.specsJson as Record<string, unknown>).variantImageUrl === "string"
+            ? ((v.specsJson as Record<string, unknown>).variantImageUrl as string)
+            : null,
       };
     }),
   };
@@ -426,11 +434,9 @@ export async function listCatalogProducts(params: {
                   ]
                 : []),
               ...(gradeTokens.length > 0
-                ? [
-                    {
-                      grade: { in: gradeTokens, mode: "insensitive" as const },
-                    },
-                  ]
+                ? gradeTokens.map((g) => ({
+                    grade: { contains: g, mode: "insensitive" as const },
+                  }))
                 : []),
             ],
           }
@@ -443,25 +449,42 @@ export async function listCatalogProducts(params: {
 
   let mapped = products.map((p) => mapProductToDTO(p, params.locale, params.zoneId));
 
-  // Precision ranking & dimension filtering:
-  // If user asked for "12mm Fe500D", exact SKU or matching dimension variants bubble to the top and mismatched dimensions are excluded from primary results!
+  // Precision ranking, strict grade matching & dimension filtering:
+  // Never substitute Fe550D when user explicitly asked for Fe500D (and vice versa).
   if (normQuery) {
-    mapped = mapped
-      .map((prod) => {
-        let variants = prod.variants;
-        if (dimTokens.length > 0) {
-          const matching = variants.filter((v) => {
+    if (gradeTokens.length > 0) {
+      mapped = mapped.filter((prod) => {
+        const gradeHay = normaliseSearchTerm(
+          `${prod.grade ?? ""} ${prod.name} ${prod.variants.map((v) => v.label).join(" ")}`,
+        );
+        return gradeTokens.every((g) => {
+          const escaped = g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(gradeHay);
+        });
+      });
+    }
+
+    if (dimTokens.length > 0) {
+      mapped = mapped
+        .map((prod) => {
+          const matching = prod.variants.filter((v) => {
             const hay = normaliseSearchTerm(`${v.sku} ${v.label} ${JSON.stringify(v.specs)}`);
             return dimTokens.every((d) => hay.includes(d));
           });
-          if (matching.length > 0) variants = matching;
-        }
-        const skuExact = variants.some((v) => v.sku.toLowerCase() === rawQuery.toLowerCase());
+          if (matching.length === 0) return null;
+          return { ...prod, variants: matching };
+        })
+        .filter((p): p is PublicProductCardDTO => p !== null);
+    }
+
+    mapped = mapped
+      .map((prod) => {
+        const skuExact = prod.variants.some((v) => v.sku.toLowerCase() === rawQuery.toLowerCase());
         const score =
           (skuExact ? 100 : 0) +
           (gradeTokens.some((g) => normaliseSearchTerm(prod.grade ?? "").includes(g)) ? 20 : 0) +
-          (dimTokens.length > 0 && variants.length < prod.variants.length ? 15 : 0);
-        return { prod: { ...prod, variants }, score };
+          (dimTokens.length > 0 ? 15 : 0);
+        return { prod, score };
       })
       .sort((a, b) => b.score - a.score)
       .map((x) => x.prod);

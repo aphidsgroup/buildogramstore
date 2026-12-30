@@ -50,7 +50,7 @@ export async function getSiteConfig() {
         "Porur, Poonamallee, Velachery, Thoraipakkam, Sholinganallur, Tambaram, Anna Nagar, Guindy, Thiruvanmiyur",
       defaultMetaTitle: "Buildogram.store — Construction Materials • Chennai",
       defaultMetaDescription:
-        "Engineer-led construction materials store for Chennai. Compare IS-grade cement, TMT Fe500D/Fe550D steel, M-Sand, P-Sand, jalli, AAC blocks, RMC and finishing items.",
+        "Engineer-led construction materials store for Chennai. Compare IS-grade cement, TMT Fe550D steel, M-Sand, P-Sand, jalli, AAC blocks, RMC, plywood, power tools and finishing items.",
       llmsSummaryEn:
         "Buildogram.store is a Chennai-first, engineer-led construction materials platform serving homeowners, site engineers, contractors and purchase teams.",
       llmsExtraNotes: "",

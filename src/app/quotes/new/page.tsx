@@ -19,7 +19,7 @@ export default function NewRfqPage() {
   const [siteId, setSiteId] = useState("");
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState([
-    { customName: "", specification: "Fe500D 12 mm", unit: "kg", qty: "500" },
+    { customName: "", specification: "Fe550D 12 mm", unit: "kg", qty: "500" },
   ]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

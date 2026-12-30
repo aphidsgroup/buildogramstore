@@ -47,11 +47,35 @@ export function roundToPaise(val: Decimal): number {
   return num;
 }
 
-/** Validate quantity against positive check, minimum order quantity, and exact step increment. */
+const SEALED_PACK_UNITS = new Set([
+  "bag",
+  "can",
+  "pail",
+  "drum",
+  "carton",
+  "box",
+  "coil",
+  "piece",
+  "nos",
+  "sheet",
+  "kit",
+  "set",
+  "bottle",
+  "pack",
+]);
+
+/** Returns true when a selling unit represents an indivisible sealed pack / discrete piece. */
+export function isSealedPackUnit(unit: string | null | undefined): boolean {
+  if (!unit) return false;
+  return SEALED_PACK_UNITS.has(unit.trim().toLowerCase());
+}
+
+/** Validate quantity against positive check, optional integer sealed-pack rule, MOQ, and exact step increment. */
 export function validateQuantity(
   qtyStr: string,
   minStr: string,
   stepStr: string,
+  unit?: string | null,
 ): { ok: true; qty: Decimal } | { ok: false; code: "INVALID_QUANTITY" | "INVALID_MINIMUM" | "INVALID_INCREMENT"; message: string } {
   let qty: Decimal;
   let min: Decimal;
@@ -66,6 +90,13 @@ export function validateQuantity(
 
   if (!qty.isFinite() || qty.lte(0)) {
     return { ok: false, code: "INVALID_QUANTITY", message: "Quantity must be greater than zero." };
+  }
+  if (isSealedPackUnit(unit) && !qty.isInteger()) {
+    return {
+      ok: false,
+      code: "INVALID_INCREMENT",
+      message: `Enter a whole number of ${unit}s — fractions of sealed packs are not allowed.`,
+    };
   }
   if (!step.isFinite() || step.lte(0)) {
     return { ok: false, code: "INVALID_INCREMENT", message: "Invalid step configuration." };

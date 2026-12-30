@@ -4,7 +4,7 @@ export const MESSAGES = {
   en: {
     brandTagline: "Construction Materials • Chennai",
     demoBanner: "Development preview — sample rates & stock only. Not live commercial offers.",
-    searchPlaceholder: 'Search "12mm Fe500D", cement, ஜல்லி…',
+    searchPlaceholder: 'Search "12mm Fe550D", cement, ஜல்லி…',
     deliverTo: "Deliver to",
     selectPin: "Set Chennai PIN",
     changePin: "Change",
@@ -120,7 +120,7 @@ export const MESSAGES = {
   ta: {
     brandTagline: "கட்டுமானப் பொருட்கள் • சென்னை",
     demoBanner: "மேம்பாட்டு முன்னோட்டம் — மாதிரி விலைகள் மற்றும் இருப்பு மட்டுமே. நேரடி விற்பனை சலுகைகள் அல்ல.",
-    searchPlaceholder: '"12mm Fe500D", சிமெண்ட், ஜல்லி தேடுக…',
+    searchPlaceholder: '"12mm Fe550D", சிமெண்ட், ஜல்லி தேடுக…',
     deliverTo: "டெலிவரி இடம்",
     selectPin: "சென்னை PIN தேர்வு",
     changePin: "மாற்று",

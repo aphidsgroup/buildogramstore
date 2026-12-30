@@ -1,0 +1,195 @@
+{
+  "generatedAt": "2026-12-30T20:33:37.627Z",
+  "isolatedSchema": "catalogue_exp_dev",
+  "productionUntouched": true,
+  "beforeTotals": {
+    "categories": 12,
+    "families": 22,
+    "variants": 58,
+    "authorisedBrandPackPhotos": 0,
+    "sharedGenericPlaceholderFamilies": 16
+  },
+  "afterTotals": {
+    "categories": 14,
+    "families": 53,
+    "variants": 132,
+    "newVerifiedProductsImported": 31,
+    "newVerifiedVariantsImported": 74,
+    "idempotentRerunPass2CreatedProducts": 0,
+    "idempotentRerunPass2CreatedVariants": 0,
+    "baselineBrandedReplacedWithHonestFallback": 16,
+    "newAuthorisedPackPhotosMatched": 0,
+    "pendingPhotoFallbackFamilies": 47,
+    "unbrandedIllustrativeCommodityFamilies": 6,
+    "quarantinedOrNeedsSupplierVerificationQueueRows": 13
+  },
+  "categoryComparison": [
+    {
+      "slug": "cement",
+      "category": "Cement",
+      "beforeFamilies": 4,
+      "afterFamilies": 12,
+      "deltaFamilies": 8,
+      "beforeVariants": 4,
+      "afterVariants": 13,
+      "deltaVariants": 9
+    },
+    {
+      "slug": "tmt-steel",
+      "category": "TMT Steel",
+      "beforeFamilies": 4,
+      "afterFamilies": 9,
+      "deltaFamilies": 5,
+      "beforeVariants": 16,
+      "afterVariants": 38,
+      "deltaVariants": 22
+    },
+    {
+      "slug": "sand",
+      "category": "M-Sand & P-Sand",
+      "beforeFamilies": 2,
+      "afterFamilies": 2,
+      "deltaFamilies": 0,
+      "beforeVariants": 2,
+      "afterVariants": 2,
+      "deltaVariants": 0
+    },
+    {
+      "slug": "aggregates",
+      "category": "Aggregates (Jalli)",
+      "beforeFamilies": 1,
+      "afterFamilies": 1,
+      "deltaFamilies": 0,
+      "beforeVariants": 4,
+      "afterVariants": 4,
+      "deltaVariants": 0
+    },
+    {
+      "slug": "blocks",
+      "category": "AAC Blocks",
+      "beforeFamilies": 3,
+      "afterFamilies": 5,
+      "deltaFamilies": 2,
+      "beforeVariants": 10,
+      "afterVariants": 16,
+      "deltaVariants": 6
+    },
+    {
+      "slug": "bricks",
+      "category": "Bricks",
+      "beforeFamilies": 1,
+      "afterFamilies": 1,
+      "deltaFamilies": 0,
+      "beforeVariants": 2,
+      "afterVariants": 2,
+      "deltaVariants": 0
+    },
+    {
+      "slug": "rmc",
+      "category": "Ready-Mix (RMC)",
+      "beforeFamilies": 1,
+      "afterFamilies": 1,
+      "deltaFamilies": 0,
+      "beforeVariants": 4,
+      "afterVariants": 4,
+      "deltaVariants": 0
+    },
+    {
+      "slug": "waterproofing",
+      "category": "Waterproofing",
+      "beforeFamilies": 1,
+      "afterFamilies": 5,
+      "deltaFamilies": 4,
+      "beforeVariants": 3,
+      "afterVariants": 14,
+      "deltaVariants": 11
+    },
+    {
+      "slug": "plumbing",
+      "category": "Plumbing",
+      "beforeFamilies": 1,
+      "afterFamilies": 2,
+      "deltaFamilies": 1,
+      "beforeVariants": 3,
+      "afterVariants": 7,
+      "deltaVariants": 4
+    },
+    {
+      "slug": "electrical",
+      "category": "Electrical",
+      "beforeFamilies": 1,
+      "afterFamilies": 3,
+      "deltaFamilies": 2,
+      "beforeVariants": 3,
+      "afterVariants": 5,
+      "deltaVariants": 2
+    },
+    {
+      "slug": "hardware",
+      "category": "Hardware",
+      "beforeFamilies": 1,
+      "afterFamilies": 3,
+      "deltaFamilies": 2,
+      "beforeVariants": 2,
+      "afterVariants": 8,
+      "deltaVariants": 6
+    },
+    {
+      "slug": "finishes",
+      "category": "Finishes & Tiles",
+      "beforeFamilies": 2,
+      "afterFamilies": 6,
+      "deltaFamilies": 4,
+      "beforeVariants": 5,
+      "afterVariants": 14,
+      "deltaVariants": 9
+    },
+    {
+      "slug": "plywood-boards",
+      "category": "Plywood & Boards",
+      "beforeFamilies": 0,
+      "afterFamilies": 1,
+      "deltaFamilies": 1,
+      "beforeVariants": 0,
+      "afterVariants": 3,
+      "deltaVariants": 3
+    },
+    {
+      "slug": "power-tools",
+      "category": "Power Tools",
+      "beforeFamilies": 0,
+      "afterFamilies": 2,
+      "deltaFamilies": 2,
+      "beforeVariants": 0,
+      "afterVariants": 2,
+      "deltaVariants": 2
+    }
+  ],
+  "queueStatusBreakdown": {
+    "VERIFIED_PARTIAL_SPECS": 3,
+    "RESEARCH_ONLY_DISABLED": 1,
+    "VERIFIED_SPECS": 29,
+    "CONFLICT_RECONCILED": 4,
+    "NEEDS_SUPPLIER_VERIFICATION": 6,
+    "QUARANTINED_CONFLICT": 1,
+    "VERIFIED_GRADE_NEEDS_PLANT": 1,
+    "CONFLICT_FLAGGED": 2,
+    "DISCOVERY_LEAD": 4,
+    "REFERENCE_ONLY": 1
+  },
+  "idempotencyCheck": {
+    "pass1": {
+      "createdProducts": 0,
+      "createdVariants": 0
+    },
+    "pass2": {
+      "createdProducts": 0,
+      "createdVariants": 0
+    },
+    "passed": true
+  },
+  "crossBrandPlaceholderReuseCheck": {
+    "passed": true,
+    "violations": []
+  }
+}

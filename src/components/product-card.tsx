@@ -6,7 +6,7 @@ import { Minus, Plus } from "lucide-react";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import Decimal from "decimal.js";
 import type { PublicProductCardDTO, PublicVariantOfferDTO } from "@/modules/catalog/application/catalog-service";
-import { validateQuantity } from "@/modules/pricing/domain/money";
+import { isSealedPackUnit, validateQuantity } from "@/modules/pricing/domain/money";
 import { buildWhatsAppQuoteUrl } from "@/lib/whatsapp";
 import { useStore } from "./store-provider";
 import { getMessages } from "@/i18n/messages";
@@ -15,6 +15,22 @@ function shortVariantChip(label: string): string {
   // Turn "12 mm • 550SD • 12 m" -> "12 mm" or "600×200×150 mm (6\")" -> "6\" (150mm)" when compact
   const first = label.split("•")[0]?.trim() || label;
   return first.replace(/\s*\(L×H×T\)/i, "").trim();
+}
+
+function computeNetPackLabel(qtyStr: string, variantLabel: string, unit: string): string | null {
+  if (!isSealedPackUnit(unit)) return null;
+  const qty = Number(qtyStr);
+  if (!Number.isInteger(qty) || qty <= 0) return null;
+  const m = variantLabel.match(/(\d+(?:\.\d+)?)\s*(ml|l|litre|kg|g|m|sq\.?\s*ft|sqft)\b/i);
+  if (!m) return null;
+  const perPack = new Decimal(m[1]!);
+  const rawU = m[2]!.toLowerCase();
+  const normU = rawU === "litre" ? "L" : rawU === "l" ? "L" : rawU === "ml" ? "ml" : rawU === "sqft" ? "sq.ft" : rawU;
+  const total = perPack.mul(qty);
+  if (normU === "ml" && total.gte(1000)) {
+    return `${qty} × ${perPack.toString()} ml = ${total.div(1000).toString()} L`;
+  }
+  return `${qty} × ${perPack.toString()} ${normU} = ${total.toString()} ${normU}`;
 }
 
 export function ProductCard({
@@ -55,7 +71,7 @@ export function ProductCard({
   };
 
   const handleWhatsAppQuote = () => {
-    const check = validateQuantity(qtyStr, v.minQty, v.stepQty);
+    const check = validateQuantity(qtyStr, v.minQty, v.stepQty, v.unit);
     if (!check.ok) {
       setError(check.message);
       return;
@@ -83,18 +99,21 @@ export function ProductCard({
     v.specs["Dosage"] ||
     null;
 
+  const activeImageUrl = v.imageUrl || product.imageUrl;
+  const netPackText = computeNetPackLabel(qtyStr, v.label, v.unit);
+
   return (
     <article className="bg-white rounded-2xl border border-[var(--border)] overflow-hidden flex flex-col hover:border-[#FDBA74] hover:shadow-[0_14px_30px_-14px_rgba(252,110,32,0.32)] transition-all">
-      {/* Upper Showcase Area */}
+      {/* Upper Showcase Area — object-contain so tall retail bags are NEVER cropped */}
       <Link href={`/p/${product.slug}`} className="flex sm:flex-col items-stretch group">
-        <div className="w-[100px] h-[100px] sm:w-full sm:h-[168px] bg-[#F1F5F9] shrink-0 overflow-hidden relative flex items-center justify-center border-r sm:border-r-0 sm:border-b border-[var(--border)]">
+        <div className="w-[100px] h-[100px] sm:w-full sm:h-[180px] bg-[#F8FAFC] p-2 shrink-0 overflow-hidden relative flex items-center justify-center border-r sm:border-r-0 sm:border-b border-[var(--border)]">
           <img
-            src={product.imageUrl}
+            src={activeImageUrl}
             alt={product.imageAlt}
             width={240}
-            height={168}
+            height={180}
             loading={eager ? "eager" : "lazy"}
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
           />
           {product.grade && (
             <span className="hidden sm:inline-block absolute top-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0F172A]/90 text-[#FC6E20] backdrop-blur-sm">
@@ -239,6 +258,12 @@ export function ProductCard({
             <span>{locale === "ta" ? "மேற்கோள் பெறுக" : "Get Quote"}</span>
           </button>
         </div>
+
+        {netPackText && !error && (
+          <div className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 tabular-nums">
+            Net total: {netPackText}
+          </div>
+        )}
 
         {error && (
           <p className="text-xs font-medium text-[var(--error)]" role="alert">

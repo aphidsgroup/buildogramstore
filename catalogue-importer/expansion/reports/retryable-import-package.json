@@ -1,0 +1,1349 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-30T20:33:37.623Z",
+  "targetSchema": "catalogue_exp_dev",
+  "productionMutated": false,
+  "pricingPolicy": "RFQ_ONLY_NO_INVENTED_PRICES",
+  "photoPolicy": "NO_HOTLINKING_NO_FAKE_BRAND_PACKS_HONEST_FALLBACK",
+  "newCategories": [
+    {
+      "slug": "plywood-boards",
+      "nameEn": "Plywood & Boards",
+      "nameTa": "பிளைவுட் & பலகைகள்",
+      "descriptionEn": "IS 710 BWP marine-grade plywood, commercial boards and partition sheets — kept distinct from blockboards.",
+      "descriptionTa": "IS 710 BWP பிளைவுட் மற்றும் பலகைகள்.",
+      "iconKey": "hardware",
+      "sortOrder": 13
+    },
+    {
+      "slug": "power-tools",
+      "nameEn": "Power Tools",
+      "nameTa": "பவர் டூல்ஸ்",
+      "descriptionEn": "SDS-Plus rotary hammers, site drills and accessories verified by exact Indian model number.",
+      "descriptionTa": "SDS-Plus ரோட்டரி ஹேமர் மற்றும் கட்டுமான மின் கருவிகள்.",
+      "iconKey": "hardware",
+      "sortOrder": 14
+    }
+  ],
+  "products": [
+    {
+      "deterministicKey": "PROD-A93725106C81",
+      "slug": "ultratech-super-ppc-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "ultratech",
+      "brandName": "UltraTech",
+      "nameEn": "UltraTech Super PPC Cement (50 kg)",
+      "nameTa": "UltraTech Super PPC சிமெண்ட் (50 கிலோ)",
+      "grade": "PPC (Super)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        1,
+        37
+      ],
+      "manufacturerRef": "https://www.ultratechcement.com/for-homebuilders/products/overview/ppc",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-502A4392CAEC",
+          "sku": "BG-CEM-UT-SUP50",
+          "labelEn": "50 kg Bag • Super PPC",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-A21BECEABFAE",
+      "slug": "ramco-supercrete-ppc-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "ramco",
+      "brandName": "Ramco",
+      "nameEn": "Ramco Supercrete PPC Cement (50 kg)",
+      "nameTa": "Ramco Supercrete PPC சிமெண்ட் (50 கிலோ)",
+      "grade": "PPC (Supercrete)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        1,
+        38
+      ],
+      "manufacturerRef": "https://ramcocements.in/offering/cement/ramco-supergrade",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-C0CBAF25BAD5",
+          "sku": "BG-CEM-RM-SC50",
+          "labelEn": "50 kg Bag • Supercrete",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-0E3BEE764B45",
+      "slug": "maha-opc-53-cement-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "maha-cement",
+      "brandName": "Maha Cement",
+      "nameEn": "Maha Cement OPC 53 Grade (50 kg)",
+      "nameTa": "Maha Cement OPC 53 தரம் (50 கிலோ)",
+      "grade": "OPC 53",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        1,
+        42,
+        44
+      ],
+      "manufacturerRef": "https://www.mahacement.com/maha-cement-opc-53-grade/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-194451E64E97",
+          "sku": "BG-CEM-MH-OPC53-50",
+          "labelEn": "50 kg Bag • OPC 53",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-E613A28A2B73",
+      "slug": "maha-ppc-cement-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "maha-cement",
+      "brandName": "Maha Cement",
+      "nameEn": "Maha Cement PPC (50 kg)",
+      "nameTa": "Maha Cement PPC சிமெண்ட் (50 கிலோ)",
+      "grade": "PPC",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        1,
+        43
+      ],
+      "manufacturerRef": "https://www.mahacement.com/maha-cement-ppc/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-F55D54E00CCD",
+          "sku": "BG-CEM-MH-PPC50",
+          "labelEn": "50 kg Bag • PPC",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-B473B61EED5E",
+      "slug": "zuari-ppc-cement-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "zuari",
+      "brandName": "Zuari Cement",
+      "nameEn": "Zuari PPC & PowerShield Cement (50 kg)",
+      "nameTa": "Zuari PPC & PowerShield சிமெண்ட் (50 கிலோ)",
+      "grade": "PPC / PowerShield",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        3,
+        5
+      ],
+      "manufacturerRef": "https://buildiyo.store/products/zuari-powershield-cement-50kg",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-353A5EA0898B",
+          "sku": "BG-CEM-ZU-PPC50",
+          "labelEn": "50 kg Bag • PPC",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-96674EFE68E3",
+          "sku": "BG-CEM-ZU-PS50",
+          "labelEn": "50 kg Bag • PowerShield",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-BD81D3D79A3F",
+      "slug": "coromandel-king-ppc-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "india-cements",
+      "brandName": "Coromandel King (India Cements)",
+      "nameEn": "Coromandel King PPC Cement (50 kg)",
+      "nameTa": "Coromandel King PPC சிமெண்ட் (50 கிலோ)",
+      "grade": "PPC",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        4,
+        7
+      ],
+      "manufacturerRef": "https://www.indiacements.co.in/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-A877A60A8193",
+          "sku": "BG-CEM-CK-PPC50",
+          "labelEn": "50 kg Bag • PPC",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-3B8DCED79CFB",
+      "slug": "priya-opc-53-maxload-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "priya-cement",
+      "brandName": "Priya Cement",
+      "nameEn": "Priya Maxload OPC 53 Grade Cement (50 kg)",
+      "nameTa": "Priya Maxload OPC 53 சிமெண்ட் (50 கிலோ)",
+      "grade": "OPC 53",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        1,
+        6
+      ],
+      "manufacturerRef": "https://priyacement.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-DC99A9017BEC",
+          "sku": "BG-CEM-PR-OPC53-50",
+          "labelEn": "50 kg Bag • OPC 53",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-D8F8C4200AF0",
+      "slug": "acc-ppc-concrete-plus-50kg",
+      "categorySlug": "cement",
+      "brandSlug": "acc",
+      "brandName": "ACC",
+      "nameEn": "ACC Concrete+ Xtra Strong PPC (50 kg)",
+      "nameTa": "ACC Concrete+ Xtra Strong PPC (50 கிலோ)",
+      "grade": "PPC (Concrete+)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        1
+      ],
+      "manufacturerRef": "https://www.acclimited.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-DAA8E2CC84DA",
+          "sku": "BG-CEM-ACC-CP50",
+          "labelEn": "50 kg Bag • Concrete+ PPC",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-25E9C424FAF0",
+      "slug": "ars-crs-fe550d-tmt-bars",
+      "categorySlug": "tmt-steel",
+      "brandSlug": "ars-steel",
+      "brandName": "ARS Steel",
+      "nameEn": "ARS CRS Fe550D Corrosion-Resistant TMT Bars",
+      "nameTa": "ARS CRS Fe550D துரு-எதிர்ப்பு TMT கம்பிகள்",
+      "grade": "CRS Fe550D",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        8,
+        45
+      ],
+      "manufacturerRef": "https://www.arsgroup.in/request-quote",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-03F52876B64D",
+          "sku": "BG-TMT-ARS-CRS-08",
+          "labelEn": "8 mm • CRS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-FF08B3D11F65",
+          "sku": "BG-TMT-ARS-CRS-10",
+          "labelEn": "10 mm • CRS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-C8FF1AAD0418",
+          "sku": "BG-TMT-ARS-CRS-12",
+          "labelEn": "12 mm • CRS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-A48AAFECE1C8",
+          "sku": "BG-TMT-ARS-CRS-16",
+          "labelEn": "16 mm • CRS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-6F82920132FB",
+          "sku": "BG-TMT-ARS-CRS-20",
+          "labelEn": "20 mm • CRS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-70329F50BD04",
+          "sku": "BG-TMT-ARS-CRS-25",
+          "labelEn": "25 mm • CRS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-9524B0845268",
+          "sku": "BG-TMT-ARS-CRS-32",
+          "labelEn": "32 mm • CRS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-1F55C6F348C7",
+      "slug": "suryadev-fe550d-tmt-bars",
+      "categorySlug": "tmt-steel",
+      "brandSlug": "suryadev",
+      "brandName": "Suryadev",
+      "nameEn": "Suryadev Fe550D TMT Bars",
+      "nameTa": "Suryadev Fe550D TMT கம்பிகள்",
+      "grade": "Fe550D",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        8
+      ],
+      "manufacturerRef": "https://suryadev.in/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-E18A1DC1BD69",
+          "sku": "BG-TMT-SDV-550D-08",
+          "labelEn": "8 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-2D9F80C8BBA9",
+          "sku": "BG-TMT-SDV-550D-12",
+          "labelEn": "12 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-4EC7FCD88263",
+          "sku": "BG-TMT-SDV-550D-16",
+          "labelEn": "16 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-A9DFD02A17F5",
+      "slug": "isteel-xls-fe550d-tmt-bars",
+      "categorySlug": "tmt-steel",
+      "brandSlug": "isteel",
+      "brandName": "iSTEEL",
+      "nameEn": "iSTEEL XLS Fe550D TMT Bars",
+      "nameTa": "iSTEEL XLS Fe550D TMT கம்பிகள்",
+      "grade": "Fe550D (XLS)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        8
+      ],
+      "manufacturerRef": "https://isteel.in/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-FCEA2A13AF1F",
+          "sku": "BG-TMT-IST-550D-08",
+          "labelEn": "8 mm • XLS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-138AA3D9DB2C",
+          "sku": "BG-TMT-IST-550D-12",
+          "labelEn": "12 mm • XLS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-19B5158C643E",
+          "sku": "BG-TMT-IST-550D-16",
+          "labelEn": "16 mm • XLS Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-B34CC0987D4C",
+      "slug": "vizag-steel-rinl-fe550d-tmt",
+      "categorySlug": "tmt-steel",
+      "brandSlug": "vizag-steel",
+      "brandName": "Vizag Steel (RINL)",
+      "nameEn": "Vizag Steel (RINL) Fe550D TMT Bars",
+      "nameTa": "Vizag Steel (RINL) Fe550D TMT கம்பிகள்",
+      "grade": "Fe550D",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        2
+      ],
+      "manufacturerRef": "https://www.vizagsteel.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-38AD7DF7F06E",
+          "sku": "BG-TMT-VZG-550D-10",
+          "labelEn": "10 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-D6042FA658F6",
+          "sku": "BG-TMT-VZG-550D-12",
+          "labelEn": "12 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-90A2E4AA945F",
+          "sku": "BG-TMT-VZG-550D-16",
+          "labelEn": "16 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-7F7DCE283A87",
+      "slug": "sail-tmt-fe550d-bars",
+      "categorySlug": "tmt-steel",
+      "brandSlug": "sail",
+      "brandName": "SAIL",
+      "nameEn": "SAIL Fe550D TMT Bars",
+      "nameTa": "SAIL Fe550D TMT கம்பிகள்",
+      "grade": "Fe550D",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        2
+      ],
+      "manufacturerRef": "https://sail.co.in/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-DF0075B3EE4D",
+          "sku": "BG-TMT-SAIL-550D-10",
+          "labelEn": "10 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-9722568B2756",
+          "sku": "BG-TMT-SAIL-550D-12",
+          "labelEn": "12 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-46A4C67A11F0",
+          "sku": "BG-TMT-SAIL-550D-16",
+          "labelEn": "16 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-6BAA2A281A1D",
+      "slug": "porotherm-hollow-clay-blocks",
+      "categorySlug": "blocks",
+      "brandSlug": "wienerberger",
+      "brandName": "Wienerberger Porotherm",
+      "nameEn": "Porotherm Hollow Clay Thermal Blocks",
+      "nameTa": "Porotherm துளை களிமண் கற்கள்",
+      "grade": "Thermal Clay Block",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        13
+      ],
+      "manufacturerRef": "https://www.wienerberger.in/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-8067D7ED9E79",
+          "sku": "BG-BLK-POR-100",
+          "labelEn": "100 mm (4\") Infill",
+          "unit": "nos",
+          "baseUnit": "nos",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-D853042007F8",
+          "sku": "BG-BLK-POR-150",
+          "labelEn": "150 mm (6\") Infill",
+          "unit": "nos",
+          "baseUnit": "nos",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-66644E1768C7",
+          "sku": "BG-BLK-POR-200",
+          "labelEn": "200 mm (8\") TB 200",
+          "unit": "nos",
+          "baseUnit": "nos",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-BB6082867C45",
+      "slug": "renacon-rapid-wall-panels",
+      "categorySlug": "blocks",
+      "brandSlug": "renacon",
+      "brandName": "Renacon",
+      "nameEn": "Renacon Fiber-Cement Sandwich Wall Panels (50 / 75 mm)",
+      "nameTa": "Renacon சுவர் பேனல்கள் (50 / 75 மிமீ)",
+      "grade": "Sandwich Panel",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        9,
+        47
+      ],
+      "manufacturerRef": "https://renacon.in/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-BB09074231E7",
+          "sku": "BG-PNL-REN-50",
+          "labelEn": "50 mm Panel • 600 mm wide",
+          "unit": "nos",
+          "baseUnit": "nos",
+          "minQty": "10",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-1AC23446F685",
+          "sku": "BG-PNL-REN-75",
+          "labelEn": "75 mm Panel • 600 mm wide",
+          "unit": "nos",
+          "baseUnit": "nos",
+          "minQty": "10",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-CF4352000A15",
+      "slug": "ramco-hard-worker-hw101-waterproofing",
+      "categorySlug": "waterproofing",
+      "brandSlug": "ramco-hard-worker",
+      "brandName": "Ramco Hard Worker",
+      "nameEn": "Ramco Hard Worker HW101 Integral Waterproofing Liquid",
+      "nameTa": "Ramco Hard Worker HW101 நீர்க்காப்பு திரவம்",
+      "grade": "HW101 (IS 2645:2003)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        17
+      ],
+      "manufacturerRef": "https://www.ramcocements.net/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-6E7BA34EEDD6",
+          "sku": "BG-WP-RHW101-1L",
+          "labelEn": "1 Litre Bottle",
+          "unit": "bottle",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-AFF601D651BB",
+          "sku": "BG-WP-RHW101-5L",
+          "labelEn": "5 Litre Can",
+          "unit": "can",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-F6F10786CA2E",
+          "sku": "BG-WP-RHW101-10L",
+          "labelEn": "10 Litre Can",
+          "unit": "can",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-82C10AB06BDD",
+          "sku": "BG-WP-RHW101-20L",
+          "labelEn": "20 Litre Pail",
+          "unit": "pail",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-709578CEADC1",
+          "sku": "BG-WP-RHW101-50L",
+          "labelEn": "50 Litre Drum",
+          "unit": "drum",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-6D13AD299D81",
+      "slug": "ramco-hard-worker-hw103-coating",
+      "categorySlug": "waterproofing",
+      "brandSlug": "ramco-hard-worker",
+      "brandName": "Ramco Hard Worker",
+      "nameEn": "Ramco Hard Worker HW103 2K Waterproofing Coat (15 kg Kit)",
+      "nameTa": "Ramco Hard Worker HW103 2K நீர்க்காப்பு கோட் (15 கிலோ)",
+      "grade": "HW103 (2K)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        17
+      ],
+      "manufacturerRef": "https://www.hardworker.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-FDFA7ABAC6AB",
+          "sku": "BG-WP-RHW103-15K",
+          "labelEn": "15 kg Kit",
+          "unit": "kit",
+          "baseUnit": "kg",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-CA888D6BCC6B",
+      "slug": "ramco-hard-worker-hw302-block-fix",
+      "categorySlug": "waterproofing",
+      "brandSlug": "ramco-hard-worker",
+      "brandName": "Ramco Hard Worker",
+      "nameEn": "Ramco Hard Worker HW302 Block Fix AAC Adhesive (40 kg)",
+      "nameTa": "Ramco Hard Worker HW302 AAC பிளாக் ஃபிக்ஸ் (40 கிலோ)",
+      "grade": "HW302",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        16,
+        19
+      ],
+      "manufacturerRef": "https://www.hardworker.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-168F07C6B5A3",
+          "sku": "BG-CHM-RHW302-40K",
+          "labelEn": "40 kg Bag",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "5",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-0649CFC163F0",
+      "slug": "ramco-hard-worker-hw201-tile-fix",
+      "categorySlug": "waterproofing",
+      "brandSlug": "ramco-hard-worker",
+      "brandName": "Ramco Hard Worker",
+      "nameEn": "Ramco Hard Worker HW201 Tile Fix Standard",
+      "nameTa": "Ramco Hard Worker HW201 டைல் ஃபிக்ஸ்",
+      "grade": "HW201",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        17
+      ],
+      "manufacturerRef": "https://www.hardworker.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-62276AA3C498",
+          "sku": "BG-CHM-RHW201-20K",
+          "labelEn": "20 kg Bag",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "2",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-23C9AD85CA4D",
+      "slug": "polycab-etira-fr-house-wire",
+      "categorySlug": "electrical",
+      "brandSlug": "polycab",
+      "brandName": "Polycab",
+      "nameEn": "Polycab Etira FR PVC House Wire (1.5 mm² • 90 m)",
+      "nameTa": "Polycab Etira FR PVC வயர் (1.5 ச.மிமீ • 90 மீ)",
+      "grade": "Etira FR (54529)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        35,
+        49
+      ],
+      "manufacturerRef": "https://polycab.com/etira-house-wires-fr-15-sq-mm-90-meters-copper-green/c-5016/p-54529",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-6FA0E2AD8435",
+          "sku": "BG-ELC-POL-ET15-GRN",
+          "labelEn": "1.5 mm² • 90 m Coil (Green)",
+          "unit": "coil",
+          "baseUnit": "m",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-2564AAC3BC2D",
+      "slug": "polycab-primma-lf-fr-house-wire",
+      "categorySlug": "electrical",
+      "brandSlug": "polycab",
+      "brandName": "Polycab",
+      "nameEn": "Polycab Primma LF-FR House Wire (1.5 mm² • 90 m)",
+      "nameTa": "Polycab Primma LF-FR வயர் (1.5 ச.மிமீ • 90 மீ)",
+      "grade": "Primma LF-FR (54691)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        35,
+        50
+      ],
+      "manufacturerRef": "https://polycab.com/polycabprimma-lf-fr-15-sq-mm-90-meters-copper-green/c-39349/p-54691",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-E2D8501967E1",
+          "sku": "BG-ELC-POL-PR15-GRN",
+          "labelEn": "1.5 mm² • 90 m Coil (Green)",
+          "unit": "coil",
+          "baseUnit": "m",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-AA220F773C4C",
+      "slug": "astral-cpvc-pro-fittings",
+      "categorySlug": "plumbing",
+      "brandSlug": "astral",
+      "brandName": "Astral",
+      "nameEn": "Astral CPVC Pro Fittings (Elbow / Tee / Coupler / Union)",
+      "nameTa": "Astral CPVC Pro இணைப்புகள் (எல்போ / டீ / கப்ளர்)",
+      "grade": "IS 15778 / ASTM D2846",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        48
+      ],
+      "manufacturerRef": "https://www.astralpipes.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-9CF301A58B0A",
+          "sku": "BG-PLB-AST-ELB90",
+          "labelEn": "90° Elbow (½\"–1\")",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "10",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-07FA56277175",
+          "sku": "BG-PLB-AST-TEE",
+          "labelEn": "Equal Tee (½\"–1\")",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "10",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-B3AD8A5A29BC",
+          "sku": "BG-PLB-AST-CPL",
+          "labelEn": "Coupler (½\"–1\")",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "10",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-A9E155DB9AED",
+          "sku": "BG-PLB-AST-UNI",
+          "labelEn": "Union (½\"–1\")",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "5",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-1A0407525747",
+      "slug": "birla-opus-one-pro-putty-primer",
+      "categorySlug": "finishes",
+      "brandSlug": "birla-opus",
+      "brandName": "Birla Opus",
+      "nameEn": "Birla Opus One Pro Putty + Primer (2-in-1)",
+      "nameTa": "Birla Opus One Pro புட்டி + பிரைமர்",
+      "grade": "One Pro (2-in-1)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        24
+      ],
+      "manufacturerRef": "https://www.birlaopus.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-74D4C49F3B2A",
+          "sku": "BG-PNT-BO-OPP-4K",
+          "labelEn": "4 kg Pack",
+          "unit": "pack",
+          "baseUnit": "kg",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-C65837B030EF",
+          "sku": "BG-PNT-BO-OPP-10K",
+          "labelEn": "10 kg Pack",
+          "unit": "pack",
+          "baseUnit": "kg",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-313672C9BA20",
+          "sku": "BG-PNT-BO-OPP-20K",
+          "labelEn": "20 kg Pack",
+          "unit": "pack",
+          "baseUnit": "kg",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-BE0660939DC1",
+      "slug": "birla-opus-calista-perfect-choice-primer",
+      "categorySlug": "finishes",
+      "brandSlug": "birla-opus",
+      "brandName": "Birla Opus",
+      "nameEn": "Birla Opus Calista Perfect Choice Primer",
+      "nameTa": "Birla Opus Calista பெர்ஃபெக்ட் சாய்ஸ் பிரைமர்",
+      "grade": "Calista Primer",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        26
+      ],
+      "manufacturerRef": "https://www.birlaopus.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-853F436C6AE8",
+          "sku": "BG-PNT-BO-CAL-4L",
+          "labelEn": "4 Litre Can",
+          "unit": "can",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-247AD5CCEFB0",
+          "sku": "BG-PNT-BO-CAL-10L",
+          "labelEn": "10 Litre Pail",
+          "unit": "pail",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-6E72A9BD1C2C",
+          "sku": "BG-PNT-BO-CAL-20L",
+          "labelEn": "20 Litre Pail",
+          "unit": "pail",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-8FC4C28A7EDF",
+      "slug": "jsw-wall-putty-cement-based",
+      "categorySlug": "finishes",
+      "brandSlug": "jsw-paints",
+      "brandName": "JSW Paints",
+      "nameEn": "JSW Cement-Based White Wall Putty",
+      "nameTa": "JSW சிமெண்ட் வால் புட்டி",
+      "grade": "Cement-Based",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        25
+      ],
+      "manufacturerRef": "https://www.jswpaints.in/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-C1BE4CA32E64",
+          "sku": "BG-PNT-JSW-WP-20K",
+          "labelEn": "20 kg Bag",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-9F819E8F6917",
+          "sku": "BG-PNT-JSW-WP-40K",
+          "labelEn": "40 kg Bag",
+          "unit": "bag",
+          "baseUnit": "kg",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-C46176AFD58A",
+      "slug": "kajaria-eternity-eshield-600x600",
+      "categorySlug": "finishes",
+      "brandSlug": "kajaria",
+      "brandName": "Kajaria Eternity",
+      "nameEn": "Kajaria Eternity E-Shield Vitrified Tiles (600×600 mm)",
+      "nameTa": "Kajaria Eternity E-Shield டைல்ஸ் (600×600 மிமீ)",
+      "grade": "E-Shield (600×600)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        51
+      ],
+      "manufacturerRef": "https://www.kajariaceramics.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-3933EFA25854",
+          "sku": "BG-TIL-KAJ-ES600",
+          "labelEn": "600×600 mm • Per Carton (confirm coverage)",
+          "unit": "carton",
+          "baseUnit": "carton",
+          "minQty": "5",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-B1CBD67F280D",
+      "slug": "godrej-ss304-tower-bolt",
+      "categorySlug": "hardware",
+      "brandSlug": "godrej",
+      "brandName": "Godrej",
+      "nameEn": "Godrej SS 304 Regular Tower Bolt",
+      "nameTa": "Godrej SS 304 டவர் போல்ட்",
+      "grade": "SS 304",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        34
+      ],
+      "manufacturerRef": "https://www.godrejenterprises.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-85B1CF9C01C7",
+          "sku": "BG-HRD-GDJ-TB100",
+          "labelEn": "100 mm (4\") • SS Matt",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "2",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-C74C9CE3FCA3",
+          "sku": "BG-HRD-GDJ-TB200",
+          "labelEn": "200 mm (8\") • SS Matt",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "2",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-411ADC15D4BB",
+          "sku": "BG-HRD-GDJ-TB300",
+          "labelEn": "300 mm (12\") • SS Matt",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-D0C5F94DBC73",
+      "slug": "godrej-ss304-plain-joint-hinge",
+      "categorySlug": "hardware",
+      "brandSlug": "godrej",
+      "brandName": "Godrej",
+      "nameEn": "Godrej SS 304 Plain Joint Butt Hinge",
+      "nameTa": "Godrej SS 304 கதவு கீல்கள் (Hinge)",
+      "grade": "SS 304 • 14G",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        34
+      ],
+      "manufacturerRef": "https://www.godrejenterprises.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-1D0CFC555D9B",
+          "sku": "BG-HRD-GDJ-HG75",
+          "labelEn": "75 mm (3\") • SS 304",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "4",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-EBA23A239B07",
+          "sku": "BG-HRD-GDJ-HG100",
+          "labelEn": "100 mm (4\") • SS 304",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "4",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-1CEBAE7604AD",
+          "sku": "BG-HRD-GDJ-HG125",
+          "labelEn": "125 mm (5\") • SS 304",
+          "unit": "piece",
+          "baseUnit": "piece",
+          "minQty": "4",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-60BF4B0E4262",
+      "slug": "centuryply-sainik-710-bwp-plywood",
+      "categorySlug": "plywood-boards",
+      "brandSlug": "centuryply",
+      "brandName": "CenturyPly",
+      "nameEn": "CenturyPly Sainik 710 BWP Plywood (8×4 ft)",
+      "nameTa": "CenturyPly Sainik 710 BWP பிளைவுட் (8×4 அடி)",
+      "grade": "BWP (IS:710)",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        36,
+        52
+      ],
+      "manufacturerRef": "https://www.centuryply.com/sainik-710-2021/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-6DC0C11F4483",
+          "sku": "BG-PLY-CP-S710-12",
+          "labelEn": "12 mm • 8×4 ft Sheet",
+          "unit": "sheet",
+          "baseUnit": "sheet",
+          "minQty": "2",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-14639DBD68E3",
+          "sku": "BG-PLY-CP-S710-16",
+          "labelEn": "16 mm • 8×4 ft Sheet",
+          "unit": "sheet",
+          "baseUnit": "sheet",
+          "minQty": "2",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-A24E0830E762",
+          "sku": "BG-PLY-CP-S710-19",
+          "labelEn": "19 mm • 8×4 ft Sheet",
+          "unit": "sheet",
+          "baseUnit": "sheet",
+          "minQty": "2",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-36688528C2F9",
+      "slug": "ingco-rh10506-rotary-hammer",
+      "categorySlug": "power-tools",
+      "brandSlug": "ingco",
+      "brandName": "INGCO",
+      "nameEn": "INGCO RH10506 Rotary Hammer (1050W • 26 mm SDS-Plus)",
+      "nameTa": "INGCO RH10506 ரோட்டரி ஹேமர் (1050W • 26 மிமீ)",
+      "grade": "1050W • 4.5J",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        30,
+        31
+      ],
+      "manufacturerRef": "https://www.ingco.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-4510D2632873",
+          "sku": "BG-TL-ING-RH10506",
+          "labelEn": "RH10506 Complete Kit",
+          "unit": "kit",
+          "baseUnit": "kit",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "deterministicKey": "PROD-919E1BE8C785",
+      "slug": "ingco-rh150028-rotary-hammer",
+      "categorySlug": "power-tools",
+      "brandSlug": "ingco",
+      "brandName": "INGCO",
+      "nameEn": "INGCO RH150028 Heavy-Duty Rotary Hammer (1500W • 32 mm)",
+      "nameTa": "INGCO RH150028 ஹெவி-டியூட்டி ரோட்டரி ஹேமர் (1500W • 32 மிமீ)",
+      "grade": "1500W • 5.5J",
+      "status": "NEW_VERIFIED",
+      "sourceQueueIds": [
+        30,
+        32
+      ],
+      "manufacturerRef": "https://www.ingco.com/",
+      "previewMediaUrl": "/catalog/photo-pending.svg",
+      "mediaStatus": "PHOTO_PENDING",
+      "purchaseMode": "RFQ",
+      "variants": [
+        {
+          "deterministicKey": "VAR-6558F590FE07",
+          "sku": "BG-TL-ING-RH150028",
+          "labelEn": "RH150028 Complete Kit",
+          "unit": "kit",
+          "baseUnit": "kit",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    }
+  ],
+  "existingFamilyVariantAdditions": [
+    {
+      "productSlug": "ars-steel-fe550d-tmt-bars",
+      "variants": [
+        {
+          "deterministicKey": "VAR-6C3E3D5D03EC",
+          "sku": "BG-TMT-ARS-550D-20",
+          "labelEn": "20 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-71857C079204",
+          "sku": "BG-TMT-ARS-550D-25",
+          "labelEn": "25 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        },
+        {
+          "deterministicKey": "VAR-05B28EC9B5E7",
+          "sku": "BG-TMT-ARS-550D-32",
+          "labelEn": "32 mm • Fe550D • 12 m",
+          "unit": "kg",
+          "baseUnit": "kg",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    },
+    {
+      "productSlug": "dr-fixit-pidiproof-lw-plus-101",
+      "variants": [
+        {
+          "deterministicKey": "VAR-53F5FDCFCB51",
+          "sku": "BG-WP-DRF101-200ML",
+          "labelEn": "200 ml Bottle",
+          "unit": "bottle",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-42F5CC914256",
+          "sku": "BG-WP-DRF101-10L",
+          "labelEn": "10 Litre Can",
+          "unit": "can",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        },
+        {
+          "deterministicKey": "VAR-F9CAD8C10F93",
+          "sku": "BG-WP-DRF101-50L",
+          "labelEn": "50 Litre Drum",
+          "unit": "drum",
+          "baseUnit": "litre",
+          "minQty": "1",
+          "stepQty": "1"
+        }
+      ]
+    },
+    {
+      "productSlug": "renacon-aac-blocks",
+      "variants": [
+        {
+          "deterministicKey": "VAR-608F360A98D6",
+          "sku": "BG-AAC-REN-125",
+          "labelEn": "600×200×125 mm (5\")",
+          "unit": "nos",
+          "baseUnit": "nos",
+          "minQty": "50",
+          "stepQty": "10"
+        }
+      ]
+    }
+  ]
+}
