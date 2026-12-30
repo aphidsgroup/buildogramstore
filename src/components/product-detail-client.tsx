@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Minus, Plus, MessageCircle } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
+import { WhatsAppIcon } from "./whatsapp-icon";
 import Decimal from "decimal.js";
 import type { PublicProductCardDTO } from "@/modules/catalog/application/catalog-service";
 import { validateQuantity } from "@/modules/pricing/domain/money";
@@ -181,7 +182,7 @@ export function ProductDetailClient({ product }: { product: PublicProductCardDTO
             onClick={handleWhatsAppQuote}
             className="w-full h-12 rounded-full text-sm font-bold flex items-center justify-center gap-2 transition-all bg-[#25D366] hover:bg-[#1ebe5a] text-[#052E16] shadow-wa-glow"
           >
-            <MessageCircle className="w-4.5 h-4.5 shrink-0" />
+            <WhatsAppIcon size={19} className="shrink-0" />
             <span>
               {locale === "ta" ? "WhatsApp-இல் மேற்கோள் பெறுக" : "Get Quote on WhatsApp"}
             </span>

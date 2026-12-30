@@ -12,16 +12,10 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait",
     background_color: "#F8FAFC",
-    theme_color: "#0F172A",
+    theme_color: "#FC6E20",
     lang: "en-IN",
     categories: ["shopping", "business", "productivity"],
     icons: [
-      {
-        src: "/icons/icon-mark.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-        purpose: "any",
-      },
       {
         src: "/icons/icon-192.png",
         sizes: "192x192",
@@ -33,12 +27,6 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
-      },
-      {
-        src: "/icons/icon-maskable-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
       },
     ],
     shortcuts: [
