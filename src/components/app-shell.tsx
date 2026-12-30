@@ -1,0 +1,517 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Home,
+  LayoutGrid,
+  ClipboardList,
+  ShoppingCart,
+  User,
+  MapPin,
+  ChevronDown,
+  X,
+  WifiOff,
+  CheckCircle2,
+  AlertTriangle,
+  Globe,
+  RefreshCw,
+} from "lucide-react";
+import { BuildogramMark } from "./buildogram-mark";
+import { useStore } from "./store-provider";
+import { getMessages } from "@/i18n/messages";
+
+import { SiteFooter } from "./site-footer";
+
+export interface PinOption {
+  pinCode: string;
+  locality: string;
+  zoneName: string;
+  expressEligible: boolean;
+}
+
+export interface FooterCategory {
+  slug: string;
+  name: string;
+}
+
+export interface FooterConfig {
+  brandName: string;
+  sellerAddress: string;
+  supportEmail: string;
+  supportPhone: string;
+  serviceAreasText: string;
+}
+
+export function AppShell({
+  children,
+  availablePins,
+  isDemo,
+  isStaff,
+  footerCategories = [],
+  footerConfig,
+}: {
+  children: React.ReactNode;
+  availablePins: PinOption[];
+  isDemo: boolean;
+  isStaff: boolean;
+  footerCategories?: FooterCategory[];
+  footerConfig?: FooterConfig;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const {
+    totalLineCount,
+    pinCode,
+    locality,
+    supported,
+    setPinCoverage,
+    locale,
+    isOffline,
+    items,
+  } = useStore();
+  const t = getMessages(locale);
+
+  const [pinSheetOpen, setPinSheetOpen] = useState(false);
+  const [pinInput, setPinInput] = useState(pinCode);
+  const [pinError, setPinError] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+  const [swUpdateWaiting, setSwUpdateWaiting] = useState<ServiceWorker | null>(null);
+
+  // Register Service Worker safely with non-destructive update prompt (B14)
+  useEffect(() => {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    if (process.env.NODE_ENV !== "production") return;
+    navigator.serviceWorker
+      .register("/sw.js", { scope: "/" })
+      .then((reg) => {
+        if (reg.waiting) setSwUpdateWaiting(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              setSwUpdateWaiting(nw);
+            }
+          });
+        });
+      })
+      .catch(() => {
+        // fail gracefully
+      });
+  }, []);
+
+  const applyPin = async (targetPin: string) => {
+    const clean = targetPin.trim();
+    if (!/^\d{6}$/.test(clean)) {
+      setPinError("Enter a valid 6-digit PIN code.");
+      return;
+    }
+    setPinBusy(true);
+    setPinError("");
+    try {
+      const res = await fetch("/api/v1/availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pinCode: clean, locale }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPinError(data?.error?.message || "Unable to verify PIN.");
+        return;
+      }
+      const cov = data.coverage;
+      setPinCoverage(cov.pinCode, cov.locality || "Outside coverage", Boolean(cov.supported));
+      setPinSheetOpen(false);
+      router.refresh();
+    } catch {
+      setPinError("Network unavailable. Reconnect to check delivery coverage.");
+    } finally {
+      setPinBusy(false);
+    }
+  };
+
+  const toggleLanguage = async () => {
+    const next = locale === "en" ? "ta" : "en";
+    await fetch("/api/v1/locale", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locale: next }),
+    }).catch(() => {});
+    router.refresh();
+  };
+
+  const isCheckoutPath = pathname.startsWith("/checkout");
+  const isOpsPath = pathname.startsWith("/ops");
+
+  // Dedicated full-screen Admin Dashboard mode — hide storefront header, PIN bar, cart & bottom nav.
+  if (isOpsPath) {
+    return (
+      <div className="min-h-dvh bg-[#F1F5F9] text-[var(--text)]">
+        {children}
+      </div>
+    );
+  }
+
+  const navItems = [
+    { href: "/", label: t.nav.home, icon: Home, match: (p: string) => p === "/" },
+    {
+      href: "/categories",
+      label: t.nav.categories,
+      icon: LayoutGrid,
+      match: (p: string) => p.startsWith("/categories") || p.startsWith("/c/") || p.startsWith("/search"),
+    },
+    {
+      href: "/orders",
+      label: t.nav.orders,
+      icon: ClipboardList,
+      match: (p: string) => p.startsWith("/orders") || p.startsWith("/quotes"),
+    },
+    {
+      href: "/cart",
+      label: t.nav.cart,
+      icon: ShoppingCart,
+      badge: totalLineCount,
+      match: (p: string) => p.startsWith("/cart") || p.startsWith("/checkout"),
+    },
+    {
+      href: "/account",
+      label: t.nav.account,
+      icon: User,
+      match: (p: string) => p.startsWith("/account") || p.startsWith("/sites") || p.startsWith("/auth"),
+    },
+  ];
+
+  return (
+    <div className="min-h-dvh flex flex-col bg-[var(--canvas)] text-[var(--text)]">
+      {/* Honest Demo Banner (never rendered in production when ENABLE_DEMO_DATA=false) */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[var(--border)]">
+        {isDemo && (
+          <div className="bg-[#0F172A] text-[#F8FAFC] text-[11px] sm:text-xs px-3 py-1.5 text-center font-medium">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FC6E20] shrink-0" aria-hidden="true" />
+              {t.demoBanner}
+            </span>
+          </div>
+        )}
+
+        {/* Offline Banner */}
+        {isOffline && (
+          <div
+            role="status"
+            className="bg-[var(--warning-soft)] text-[var(--warning)] border-b border-amber-200 text-xs px-3 py-2 flex items-center justify-center gap-2 font-semibold"
+          >
+            <WifiOff className="w-4 h-4 shrink-0" />
+            <span>{t.cart.offlineNotice}</span>
+          </div>
+        )}
+
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+          {/* Left: Authentic Buildogram Mark + Wordmark */}
+          <Link
+            href="/"
+            className="flex items-center gap-2 shrink-0 min-h-[44px] pr-1 rounded-lg"
+          >
+            <BuildogramMark size={30} />
+            <div className="leading-none">
+              <div className="font-display font-bold text-[15px] sm:text-[17px] text-[var(--ink)] tracking-tight">
+                BUILDOGRAM<span className="text-[var(--brand-orange-action)]">.store</span>
+              </div>
+              <div className="hidden sm:block text-[10px] text-[var(--text-muted)] font-medium mt-0.5">
+                {t.brandTagline}
+              </div>
+            </div>
+          </Link>
+
+          {/* Desktop Inline Navigation */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+            {navItems.slice(0, 3).map((n) => {
+              const active = n.match(pathname);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className={`px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-[var(--brand-orange-soft)] text-[var(--brand-orange-action)]"
+                      : "text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                  }`}
+                >
+                  {n.label}
+                </Link>
+              );
+            })}
+            <Link
+              href="/quotes"
+              className={`px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                pathname.startsWith("/quotes")
+                  ? "bg-[var(--brand-orange-soft)] text-[var(--brand-orange-action)]"
+                  : "text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+              }`}
+            >
+              {t.nav.quotes}
+            </Link>
+            {isStaff && (
+              <Link
+                href="/ops"
+                className={`px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  pathname.startsWith("/ops")
+                    ? "bg-[var(--ink)] text-white"
+                    : "text-[var(--ink)] bg-[var(--surface-subtle)] hover:bg-slate-200"
+                }`}
+              >
+                {t.nav.ops}
+              </Link>
+            )}
+          </nav>
+
+          {/* Right: Site/PIN Pill + Language Toggle + Desktop Cart/Account */}
+          <div className="flex items-center gap-1.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setPinInput(pinCode);
+                setPinError("");
+                setPinSheetOpen(true);
+              }}
+              className={`flex items-center gap-1 px-2.5 min-h-[38px] rounded-full border text-left transition-colors max-w-[175px] sm:max-w-[230px] ${
+                supported
+                  ? "bg-[var(--surface-subtle)] border-[var(--border)] hover:border-[var(--border-strong)]"
+                  : "bg-[var(--error-soft)] border-red-200 text-[var(--error)]"
+              }`}
+              title={`${t.deliverTo} ${pinCode}`}
+            >
+              <MapPin
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  supported ? "text-[var(--brand-orange-action)]" : "text-[var(--error)]"
+                }`}
+              />
+              <span className="truncate text-xs font-semibold text-[var(--ink)] tabular-nums">
+                {pinCode}
+                <span className="hidden sm:inline font-normal text-[var(--text-muted)]">
+                  {" · "}
+                  {locality}
+                </span>
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[var(--text-muted)]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="flex items-center gap-1 px-2.5 min-h-[38px] rounded-full border border-[var(--border)] bg-white hover:bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--ink)] shrink-0"
+              title={`Switch language to ${t.common.languageSwitch}`}
+            >
+              <Globe className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+              <span>{locale === "en" ? "தமிழ்" : "EN"}</span>
+            </button>
+
+            <Link
+              href="/cart"
+              className="hidden lg:flex items-center gap-1.5 px-3 min-h-[38px] rounded-full bg-[var(--ink)] text-white text-xs font-semibold hover:bg-[var(--ink-soft)] shrink-0"
+            >
+              <ShoppingCart className="w-3.5 h-3.5" />
+              <span>{t.nav.cart}</span>
+              {totalLineCount > 0 && (
+                <span className="bg-[var(--brand-orange)] text-[#0F172A] px-1.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums leading-none">
+                  {totalLineCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/account"
+              className="hidden lg:flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] bg-white hover:bg-[var(--surface-subtle)] text-[var(--ink)]"
+              aria-label={t.nav.account}
+            >
+              <User className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 pb-10">
+        {!supported && (
+          <div className="mb-3 rounded-xl border border-amber-200 bg-[var(--warning-soft)] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[var(--warning)]">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <strong className="font-semibold">PIN {pinCode}:</strong> {t.outsideCoverage}. You can still browse specifications and submit an RFQ enquiry.
+            </div>
+          </div>
+        )}
+        {children}
+      </main>
+
+      {footerConfig && (
+        <SiteFooter
+          brandName={footerConfig.brandName}
+          sellerAddress={footerConfig.sellerAddress}
+          supportEmail={footerConfig.supportEmail}
+          supportPhone={footerConfig.supportPhone}
+          serviceAreasText={footerConfig.serviceAreasText}
+          categories={footerCategories}
+        />
+      )}
+
+      {/* Service Worker Safe Update Banner (never reloads automatically during checkout) */}
+      {swUpdateWaiting && !isCheckoutPath && (
+        <div className="fixed bottom-20 lg:bottom-6 left-3 right-3 sm:left-auto sm:right-6 sm:max-w-sm z-50 bg-[var(--ink)] text-white rounded-xl shadow-lg p-3.5 flex items-center gap-3">
+          <RefreshCw className="w-4 h-4 text-[var(--brand-orange)] shrink-0" />
+          <div className="text-xs flex-1">
+            <div className="font-semibold">New version ready</div>
+            <div className="text-slate-300">Reload safely when you’re done.</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              swUpdateWaiting.postMessage({ type: "SKIP_WAITING" });
+              window.location.reload();
+            }}
+            className="px-3 py-1.5 rounded-lg bg-[var(--brand-orange)] text-[#0F172A] text-xs font-bold shrink-0"
+          >
+            Update
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Native-Style Bottom Navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur border-t border-[var(--border)] safe-pb"
+      >
+        <div className="grid grid-cols-5 h-15">
+          {navItems.map((n) => {
+            const Icon = n.icon;
+            const active = n.match(pathname);
+            return (
+              <Link
+                key={n.href}
+                href={n.href}
+                className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors min-h-[44px] ${
+                  active ? "text-[var(--brand-orange-action)]" : "text-[var(--text-muted)]"
+                }`}
+                aria-current={active ? "page" : undefined}
+              >
+                {active && (
+                  <span
+                    className="absolute top-0 left-4 right-4 h-[2.5px] rounded-b-full bg-[var(--brand-orange)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative">
+                  <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />
+                  {n.badge !== undefined && n.badge > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--brand-orange-action)] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                      {n.badge > 99 ? "99+" : n.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="truncate max-w-full px-0.5">{n.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* PIN / Delivery Area Bottom Sheet */}
+      {pinSheetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pin-sheet-title"
+        >
+          <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[88dvh] flex flex-col shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border)]">
+              <h2 id="pin-sheet-title" className="font-display font-bold text-base text-[var(--ink)]">
+                {t.selectPin}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setPinSheetOpen(false)}
+                className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--surface-subtle)]"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto space-y-4">
+              {items.length > 0 && (
+                <div className="text-xs rounded-lg bg-[var(--warning-soft)] text-[var(--warning)] border border-amber-200 px-3 py-2">
+                  You have {items.length} item(s) in your list. Changing PIN refreshes zone availability and pricing before checkout.
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void applyPin(pinInput);
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
+                  placeholder="Enter 6-digit PIN (e.g. 600089)"
+                  className="flex-1 min-h-[44px] px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-base tabular-nums text-[var(--ink)]"
+                  autoFocus
+                />
+                <button
+                  type="submit"
+                  disabled={pinBusy}
+                  className="min-h-[44px] px-4 rounded-xl bg-[var(--brand-orange-action)] hover:bg-[var(--brand-orange-action-hover)] text-white text-sm font-bold disabled:opacity-60"
+                >
+                  {pinBusy ? "…" : "Apply"}
+                </button>
+              </form>
+              {pinError && (
+                <p className="text-xs text-[var(--error)] font-medium" role="alert">
+                  {pinError}
+                </p>
+              )}
+
+              <div>
+                <div className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-2">
+                  Active Chennai sample PIN codes
+                </div>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {availablePins.map((p) => {
+                    const selected = p.pinCode === pinCode;
+                    return (
+                      <button
+                        key={p.pinCode}
+                        type="button"
+                        onClick={() => void applyPin(p.pinCode)}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-xl border text-left min-h-[44px] transition-colors ${
+                          selected
+                            ? "border-[var(--brand-orange-action)] bg-[var(--brand-orange-soft)]"
+                            : "border-[var(--border)] hover:bg-[var(--surface-subtle)]"
+                        }`}
+                      >
+                        <div>
+                          <div className="text-sm font-bold text-[var(--ink)] tabular-nums">
+                            {p.pinCode}{" "}
+                            <span className="font-semibold text-[var(--text)]">· {p.locality}</span>
+                          </div>
+                          <div className="text-xs text-[var(--text-muted)]">{p.zoneName}</div>
+                        </div>
+                        {selected && (
+                          <CheckCircle2 className="w-4 h-4 text-[var(--brand-orange-action)] shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,487 @@
+import { prisma } from "@/server/db";
+import { serverEnv } from "@/server/env";
+import {
+  normaliseSearchTerm,
+  extractDimensionTokens,
+  extractGradeTokens,
+} from "@/modules/catalog/domain/search";
+import type { Locale } from "@/i18n/messages";
+import type { PurchaseMode, StockStatus, TaxBasis } from "@prisma/client";
+
+export interface ZoneCoverageDTO {
+  pinCode: string;
+  supported: boolean;
+  zoneId: string | null;
+  zoneCode: string | null;
+  zoneName: string | null;
+  locality: string | null;
+  expressEligible: boolean;
+  codMaxPaise: number | null;
+  slots: {
+    id: string;
+    code: string;
+    label: string;
+    cutoffNote: string;
+    isExpress: boolean;
+  }[];
+}
+
+export interface PublicVariantOfferDTO {
+  variantId: string;
+  sku: string;
+  label: string;
+  unit: string;
+  baseUnit: string;
+  precisionScale: number;
+  minQty: string;
+  stepQty: string;
+  nominalMassKgPerM: string | null;
+  defaultLengthM: string | null;
+  packNote: string | null;
+  specs: Record<string, string>;
+  mode: PurchaseMode;
+  unitPricePaise: string | null; // NEVER includes costPaise!
+  taxBasis: TaxBasis;
+  taxPercent: string | null;
+  freightPaise: number | null;
+  loadingPaise: number;
+  unloadingPaise: number;
+  expressEligible: boolean;
+  codAllowed: boolean;
+  leadTimeNote: string | null;
+  validUntil: string | null;
+  stockStatus: StockStatus;
+  availableQty: string | null;
+  sellerName: string | null;
+  isDemo: boolean;
+}
+
+export interface PublicProductCardDTO {
+  productId: string;
+  slug: string;
+  categorySlug: string;
+  categoryName: string;
+  name: string;
+  summary: string;
+  grade: string | null;
+  imageUrl: string;
+  imageAlt: string;
+  isDemo: boolean;
+  variants: PublicVariantOfferDTO[];
+}
+
+export async function getZoneCoverage(pinCode: string, locale: Locale): Promise<ZoneCoverageDTO> {
+  const cleanPin = pinCode.trim();
+  if (!/^\d{6}$/.test(cleanPin)) {
+    return {
+      pinCode: cleanPin,
+      supported: false,
+      zoneId: null,
+      zoneCode: null,
+      zoneName: null,
+      locality: null,
+      expressEligible: false,
+      codMaxPaise: null,
+      slots: [],
+    };
+  }
+
+  const zp = await prisma.zonePin.findUnique({
+    where: { pinCode: cleanPin },
+    include: {
+      zone: {
+        include: {
+          slots: {
+            where: { active: true },
+            orderBy: { sortOrder: "asc" },
+          },
+        },
+      },
+    },
+  });
+
+  if (!zp || !zp.active || !zp.zone.active) {
+    return {
+      pinCode: cleanPin,
+      supported: false,
+      zoneId: null,
+      zoneCode: null,
+      zoneName: null,
+      locality: null,
+      expressEligible: false,
+      codMaxPaise: null,
+      slots: [],
+    };
+  }
+
+  return {
+    pinCode: zp.pinCode,
+    supported: true,
+    zoneId: zp.zone.id,
+    zoneCode: zp.zone.code,
+    zoneName: locale === "ta" ? zp.zone.nameTa : zp.zone.nameEn,
+    locality: locale === "ta" ? zp.localityTa : zp.localityEn,
+    expressEligible: zp.expressEligible,
+    codMaxPaise: zp.codMaxPaise,
+    slots: zp.zone.slots
+      .filter((s) => !s.isExpress || zp.expressEligible)
+      .map((s) => ({
+        id: s.id,
+        code: s.code,
+        label: locale === "ta" ? s.labelTa : s.labelEn,
+        cutoffNote: locale === "ta" ? s.cutoffNoteTa : s.cutoffNoteEn,
+        isExpress: s.isExpress,
+      })),
+  };
+}
+
+export async function listActivePins(locale: Locale) {
+  const rows = await prisma.zonePin.findMany({
+    where: { active: true, zone: { active: true } },
+    include: { zone: true },
+    orderBy: { pinCode: "asc" },
+  });
+  return rows.map((r) => ({
+    pinCode: r.pinCode,
+    locality: locale === "ta" ? r.localityTa : r.localityEn,
+    zoneName: locale === "ta" ? r.zone.nameTa : r.zone.nameEn,
+    expressEligible: r.expressEligible,
+  }));
+}
+
+export async function listCategories(locale: Locale) {
+  const rows = await prisma.category.findMany({
+    where: { active: true },
+    orderBy: { sortOrder: "asc" },
+    include: {
+      _count: {
+        select: {
+          products: {
+            where: {
+              active: true,
+              ...(serverEnv.enableDemoData ? {} : { isDemo: false }),
+            },
+          },
+        },
+      },
+    },
+  });
+  return rows.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    name: locale === "ta" ? c.nameTa : c.nameEn,
+    description: locale === "ta" ? c.descriptionTa : c.descriptionEn,
+    iconKey: c.iconKey,
+    productCount: c._count.products,
+  }));
+}
+
+function mapProductToDTO(
+  p: {
+    id: string;
+    slug: string;
+    nameEn: string;
+    nameTa: string;
+    summaryEn: string;
+    summaryTa: string;
+    grade: string | null;
+    isDemo: boolean;
+    category: { slug: string; nameEn: string; nameTa: string };
+    media: { url: string; altEn: string; altTa: string }[];
+    variants: {
+      id: string;
+      sku: string;
+      labelEn: string;
+      labelTa: string;
+      unit: string;
+      baseUnit: string;
+      precisionScale: number;
+      minQty: { toString(): string };
+      stepQty: { toString(): string };
+      nominalMassKgPerM: { toString(): string } | null;
+      defaultLengthM: { toString(): string } | null;
+      packNoteEn: string | null;
+      packNoteTa: string | null;
+      defaultMode: PurchaseMode;
+      specsJson: unknown;
+      isDemo: boolean;
+      offers: {
+        mode: PurchaseMode;
+        unitPricePaise: { toString(): string } | null;
+        taxBasis: TaxBasis;
+        taxPercent: { toString(): string } | null;
+        freightPaise: number | null;
+        loadingPaise: number;
+        unloadingPaise: number;
+        minQty: { toString(): string };
+        stepQty: { toString(): string };
+        expressEligible: boolean;
+        codAllowed: boolean;
+        leadTimeNoteEn: string | null;
+        leadTimeNoteTa: string | null;
+        validUntil: Date;
+        seller: { legalName: string };
+      }[];
+      stockItems: { status: StockStatus; availableQty: { toString(): string } }[];
+    }[];
+  },
+  locale: Locale,
+  zoneId: string | null,
+): PublicProductCardDTO {
+  const img = p.media[0];
+  return {
+    productId: p.id,
+    slug: p.slug,
+    categorySlug: p.category.slug,
+    categoryName: locale === "ta" ? p.category.nameTa : p.category.nameEn,
+    name: locale === "ta" ? p.nameTa : p.nameEn,
+    summary: locale === "ta" ? p.summaryTa : p.summaryEn,
+    grade: p.grade,
+    imageUrl: img?.url || `/catalog/${p.category.slug === "tmt-steel" ? "steel" : p.category.slug}.svg`,
+    imageAlt: img ? (locale === "ta" ? img.altTa : img.altEn) : p.nameEn,
+    isDemo: p.isDemo,
+    variants: p.variants.map((v) => {
+      const offer = zoneId ? v.offers[0] : undefined;
+      const stock = zoneId ? v.stockItems[0] : undefined;
+      const isExpired = offer ? offer.validUntil.getTime() < Date.now() : true;
+      const effectiveMode: PurchaseMode =
+        !offer || isExpired || offer.unitPricePaise === null || offer.freightPaise === null || offer.taxBasis === "UNKNOWN"
+          ? "RFQ"
+          : offer.mode;
+
+      return {
+        variantId: v.id,
+        sku: v.sku,
+        label: locale === "ta" ? v.labelTa : v.labelEn,
+        unit: v.unit,
+        baseUnit: v.baseUnit,
+        precisionScale: v.precisionScale,
+        minQty: (offer && !isExpired ? offer.minQty : v.minQty).toString(),
+        stepQty: (offer && !isExpired ? offer.stepQty : v.stepQty).toString(),
+        nominalMassKgPerM: v.nominalMassKgPerM?.toString() ?? null,
+        defaultLengthM: v.defaultLengthM?.toString() ?? null,
+        packNote: locale === "ta" ? v.packNoteTa : v.packNoteEn,
+        specs: (v.specsJson && typeof v.specsJson === "object" ? v.specsJson : {}) as Record<string, string>,
+        mode: effectiveMode,
+        unitPricePaise: offer && !isExpired && effectiveMode === "DIRECT" ? offer.unitPricePaise?.toString() ?? null : null,
+        taxBasis: offer && !isExpired ? offer.taxBasis : "UNKNOWN",
+        taxPercent: offer && !isExpired ? offer.taxPercent?.toString() ?? null : null,
+        freightPaise: offer && !isExpired ? offer.freightPaise : null,
+        loadingPaise: offer && !isExpired ? offer.loadingPaise : 0,
+        unloadingPaise: offer && !isExpired ? offer.unloadingPaise : 0,
+        expressEligible: offer && !isExpired ? offer.expressEligible : false,
+        codAllowed: offer && !isExpired ? offer.codAllowed : false,
+        leadTimeNote: offer && !isExpired ? (locale === "ta" ? offer.leadTimeNoteTa : offer.leadTimeNoteEn) : null,
+        validUntil: offer && !isExpired ? offer.validUntil.toISOString() : null,
+        stockStatus: stock ? stock.status : "ON_REQUEST",
+        availableQty: stock ? stock.availableQty.toString() : null,
+        sellerName: offer && !isExpired ? offer.seller.legalName : null,
+        isDemo: v.isDemo,
+      };
+    }),
+  };
+}
+
+function buildProductInclude(zoneId: string | null) {
+  return {
+    category: { select: { slug: true, nameEn: true, nameTa: true } },
+    media: {
+      where: { isPrimary: true },
+      take: 1,
+      select: { url: true, altEn: true, altTa: true },
+    },
+    variants: {
+      where: {
+        active: true,
+        ...(serverEnv.enableDemoData ? {} : { isDemo: false }),
+      },
+      orderBy: { sortOrder: "asc" as const },
+      select: {
+        id: true,
+        sku: true,
+        labelEn: true,
+        labelTa: true,
+        unit: true,
+        baseUnit: true,
+        precisionScale: true,
+        minQty: true,
+        stepQty: true,
+        nominalMassKgPerM: true,
+        defaultLengthM: true,
+        packNoteEn: true,
+        packNoteTa: true,
+        defaultMode: true,
+        specsJson: true,
+        isDemo: true,
+        // STRICT PROJECTION: costPaise is intentionally EXCLUDED from public offers
+        offers: zoneId
+          ? {
+              where: {
+                zoneId,
+                active: true,
+                ...(serverEnv.enableDemoData ? {} : { isDemo: false }),
+              },
+              orderBy: { version: "desc" as const },
+              take: 1,
+              select: {
+                mode: true,
+                unitPricePaise: true,
+                taxBasis: true,
+                taxPercent: true,
+                freightPaise: true,
+                loadingPaise: true,
+                unloadingPaise: true,
+                minQty: true,
+                stepQty: true,
+                expressEligible: true,
+                codAllowed: true,
+                leadTimeNoteEn: true,
+                leadTimeNoteTa: true,
+                validUntil: true,
+                seller: { select: { legalName: true } },
+              },
+            }
+          : {
+              where: { id: "__none__" },
+              select: {
+                mode: true,
+                unitPricePaise: true,
+                taxBasis: true,
+                taxPercent: true,
+                freightPaise: true,
+                loadingPaise: true,
+                unloadingPaise: true,
+                minQty: true,
+                stepQty: true,
+                expressEligible: true,
+                codAllowed: true,
+                leadTimeNoteEn: true,
+                leadTimeNoteTa: true,
+                validUntil: true,
+                seller: { select: { legalName: true } },
+              },
+            },
+        stockItems: zoneId
+          ? {
+              where: { zoneId },
+              take: 1,
+              select: { status: true, availableQty: true },
+            }
+          : {
+              where: { id: "__none__" },
+              select: { status: true, availableQty: true },
+            },
+      },
+    },
+  };
+}
+
+export async function listCatalogProducts(params: {
+  locale: Locale;
+  zoneId: string | null;
+  categorySlug?: string;
+  query?: string;
+  mode?: "DIRECT" | "RFQ";
+  limit?: number;
+}): Promise<PublicProductCardDTO[]> {
+  const limit = Math.min(params.limit ?? 40, 100);
+  const rawQuery = params.query?.trim() ?? "";
+  const normQuery = normaliseSearchTerm(rawQuery);
+  const dimTokens = extractDimensionTokens(rawQuery);
+  const gradeTokens = extractGradeTokens(rawQuery);
+
+  const products = await prisma.product.findMany({
+    where: {
+      active: true,
+      ...(serverEnv.enableDemoData ? {} : { isDemo: false }),
+      ...(params.categorySlug ? { category: { slug: params.categorySlug } } : {}),
+      ...(normQuery
+        ? {
+            OR: [
+              { nameEn: { contains: rawQuery, mode: "insensitive" } },
+              { nameTa: { contains: rawQuery, mode: "insensitive" } },
+              { grade: { contains: rawQuery, mode: "insensitive" } },
+              { aliases: { some: { normalisedTerm: { contains: normQuery } } } },
+              { variants: { some: { sku: { equals: rawQuery, mode: "insensitive" } } } },
+              { variants: { some: { labelEn: { contains: rawQuery, mode: "insensitive" } } } },
+              ...(dimTokens.length > 0
+                ? [
+                    {
+                      aliases: {
+                        some: {
+                          OR: dimTokens.map((t) => ({ normalisedTerm: { contains: t } })),
+                        },
+                      },
+                    },
+                  ]
+                : []),
+              ...(gradeTokens.length > 0
+                ? [
+                    {
+                      grade: { in: gradeTokens, mode: "insensitive" as const },
+                    },
+                  ]
+                : []),
+            ],
+          }
+        : {}),
+    },
+    include: buildProductInclude(params.zoneId),
+    orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }],
+    take: limit,
+  });
+
+  let mapped = products.map((p) => mapProductToDTO(p, params.locale, params.zoneId));
+
+  // Precision ranking & dimension filtering:
+  // If user asked for "12mm Fe500D", exact SKU or matching dimension variants bubble to the top and mismatched dimensions are excluded from primary results!
+  if (normQuery) {
+    mapped = mapped
+      .map((prod) => {
+        let variants = prod.variants;
+        if (dimTokens.length > 0) {
+          const matching = variants.filter((v) => {
+            const hay = normaliseSearchTerm(`${v.sku} ${v.label} ${JSON.stringify(v.specs)}`);
+            return dimTokens.every((d) => hay.includes(d));
+          });
+          if (matching.length > 0) variants = matching;
+        }
+        const skuExact = variants.some((v) => v.sku.toLowerCase() === rawQuery.toLowerCase());
+        const score =
+          (skuExact ? 100 : 0) +
+          (gradeTokens.some((g) => normaliseSearchTerm(prod.grade ?? "").includes(g)) ? 20 : 0) +
+          (dimTokens.length > 0 && variants.length < prod.variants.length ? 15 : 0);
+        return { prod: { ...prod, variants }, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.prod);
+  }
+
+  if (params.mode) {
+    mapped = mapped
+      .map((p) => ({
+        ...p,
+        variants: p.variants.filter((v) => v.mode === params.mode),
+      }))
+      .filter((p) => p.variants.length > 0);
+  }
+
+  return mapped;
+}
+
+export async function getProductBySlug(
+  slug: string,
+  locale: Locale,
+  zoneId: string | null,
+): Promise<PublicProductCardDTO | null> {
+  const product = await prisma.product.findFirst({
+    where: {
+      slug,
+      active: true,
+      ...(serverEnv.enableDemoData ? {} : { isDemo: false }),
+    },
+    include: buildProductInclude(zoneId),
+  });
+  if (!product) return null;
+  return mapProductToDTO(product, locale, zoneId);
+}

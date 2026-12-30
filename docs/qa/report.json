@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-12-30T10:21:15.956Z",
+  "baseUrl": "http://localhost:3000",
+  "executable": "C:\\Users\\Kawinfinite PC 32\\AppData\\Local\\ms-playwright\\chromium-1169\\chrome-win\\chrome.exe",
+  "checks": {
+    "mobileHomeNoHorizontalOverflow": true,
+    "search12mmFoundS12": true,
+    "mixedCartSeparated": true,
+    "largeQty250Accepted": true,
+    "tamilMobileNoOverflow": true,
+    "desktopHomeNoHorizontalOverflow": true
+  },
+  "axeViolations": {
+    "mobileHome": [],
+    "desktopHome": []
+  },
+  "transferBytes": {
+    "homeMobile": {
+      "totalBytes": 395149,
+      "jsBytes": 0
+    }
+  }
+}

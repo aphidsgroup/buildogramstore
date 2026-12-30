@@ -1,0 +1,23 @@
+# Current handoff
+
+**Date** • 2026-12-30  
+**Phase** • Full Admin, CMS & SEO / AEO / GEO / AIO Dashboard Shipped & Verified (`http://localhost:3000`, 55 routes)  
+**State** • Complete e-commerce storefront + PWA + Better Auth + Neon PostgreSQL 18.7 + Cloudinary signed uploads + full role-protected `/ops` Admin Dashboard (Overview KPIs, Products/Variants/Media CRUD, Categories CRUD, Chennai PIN Zones & Bulk CSV Import, Orders/Fulfilment/Discrepancies, RFQs & Quotes, Website Content CMS, SEO/AEO/GEO/AIO Studio with SERP preview + `FAQPage` JSON-LD + live `/llms.txt`, Users & Roles + Audit Log). Owner account `buildogram.in@gmail.com` promoted to `ADMIN`.
+
+## Verified evidence (2026-12-30)
+
+- **Flagship Visual & Content Upgrade (2026-12-30)**: Audited vs Chennai competitors and design skills (Hallmark, Anthropic Frontend Design, Astryx, Shadcn/Material 3; documented in [DESIGN-UPGRADE.md](file:///D:/Buildogram%20Store%20Web/docs/DESIGN-UPGRADE.md)). Shipped architectural blueprint banner (live PIN + IS-grade/unit/freight trust markers), photorealistic Cloudinary category tiles (fixed English `break-all` wrapping), **Direct vs Quote/Bulk tabs + Construction Stage Finder**, editorial Product Cards (`eager` first 6), **3-step Procurement Flow**, interactive **Chennai PIN chips strip**, and rich **Deep-Slate Footer**. Verified 0 axe violations across `/`, `/categories`, `/p/sample-tmt-fe500d-steel`, `/cart` and 7/7 viewports (`320–1440 px`) zero horizontal overflow. Fixed Tamil mobile banner button wrap (`flex-wrap`).
+- **Full Signed-In E2E (`scripts/qa-e2e-auth.mjs`)**: ✅ `signedUp`, `siteCreated`, `orderPlaced`, `buyerDeniedOps`, `zeroStorefrontHeader`, `zeroStorefrontMobileNav`, `consoleErrors: []`. Fixed real bug where `DEMO-C43` sorted ahead of `DEMO-C01` (PPC Cement now shows ₹360/bag Add to cart first!). Fixed `<main>` landmark inside `/ops` ([ops-shell.tsx](file:///D:/Buildogram%20Store%20Web/src/components/ops-shell.tsx)). Captured [admin-overview-1440.png](file:///D:/Buildogram%20Store%20Web/docs/qa/admin-overview-1440.png), [admin-products-1440.png](file:///D:/Buildogram%20Store%20Web/docs/qa/admin-products-1440.png), [admin-seo-1440.png](file:///D:/Buildogram%20Store%20Web/docs/qa/admin-seo-1440.png).
+- **Neon MCP Isolation Check (2026-12-30)**: Connected Neon MCP key is scoped to `crimson-sun-69644992` (`buildogram`, PostgreSQL 17, `aphidsgroup@gmail.com`) — **left completely untouched**! Store runs isolated on `ep-crimson-block-bsonka7d` (`divine-tree-49409529`, PostgreSQL 18.7).
+- **Local uncompressed transfer measurement** (localhost without brotli/gzip): `/` 820 KiB total / 536 KiB JS; `/categories` 663 KiB / 492 KiB JS; `/p/sample-tmt-fe500d-steel` 694 KiB / 536 KiB JS. Verify compressed HTTPS transfer (`≤180 KiB` JS / `≤650 KiB` total) on production host (e.g. Vercel).
+- **Still pending**: Firefox/WebKit binaries timed out headless on Windows (re-test on CI Linux or physical devices), Android Chrome & iOS Safari PWA install tests, Lighthouse CI against production HTTPS deployment, and business/legal launch inputs.
+- **Build & Typecheck**: `pnpm typecheck` ✅ (0 errors), `pnpm build` ✅ (55 routes compiled cleanly, Next.js 16.5.3 Turbopack).
+- **Live CMS / GEO / Auth Checks**: `/llms.txt` 200 OK (dynamic from DB), `/info/about` 200 OK, `FAQPage` JSON-LD rendered on `/`, all 6 new `/api/v1/ops/*` endpoints deny unauth (`HTTP 401/403`).
+- **Playwright 7-Viewport & Axe Sweep (`scripts/qa-full.mjs`)**: All 7 viewports (`320–1440 px`) zero horizontal overflow; all 6 route checks true; axe violations `[]` across `/`, `/categories`, `/p/sample-tmt-fe500d-steel`, `/cart`.
+- **Unit & Live Neon Race Tests**: `pnpm test` previously passed 10/10 (`B04–B10`, `B18`, `Promise.all` concurrent last-unit checkout, `examples/pricing-cases.json`, Cloudinary signature).
+
+## Remaining launch gates (business / owner side)
+
+1. **Competitor asset policy**: Did **not** scrape or copy competitor images, reviews, or prices (per copyright rules & Section 2 of the master prompt). Replace illustrative SVG icons by uploading authorized/original photos directly to Cloudinary.
+2. **Pre-launch business inputs**: Legal seller entity, GSTIN, approved HSN/GST rates, live Chennai freight tariffs, support phone/email, policies (returns/cancellations/shortage variance/privacy), payment gateway approval (if online payment desired), private BOQ virus scanning, staff MFA, and disabling `ENABLE_DEMO_DATA`.
+3. **Physical-device & staging checks**: Production HTTPS deployment (e.g., Vercel) with separate Neon prod vs dev branches, `neon login` if declarative CLI sync desired, real Android Chrome & iOS Safari PWA install check, and Lighthouse CI mobile lab run against production host.

@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-12-30T09:32:35.406Z",
+  "e2eFlow": {
+    "signedUp": true,
+    "siteCreated": true,
+    "orderPlaced": true
+  },
+  "adminStandalone": {
+    "buyerDeniedOps": true,
+    "zeroStorefrontHeader": true,
+    "zeroStorefrontMobileNav": true,
+    "overviewAxe": [
+      {
+        "id": "landmark-one-main",
+        "nodes": 1
+      },
+      {
+        "id": "region",
+        "nodes": 24
+      }
+    ]
+  },
+  "budgets": {
+    "/": {
+      "totalKiB": 820,
+      "jsKiB": 536,
+      "underTotal650KiB": false,
+      "underJs180KiBNote": "uncompressed fallback if localhost omits gzip header"
+    },
+    "/categories": {
+      "totalKiB": 663,
+      "jsKiB": 492,
+      "underTotal650KiB": false,
+      "underJs180KiBNote": "uncompressed fallback if localhost omits gzip header"
+    },
+    "/p/sample-tmt-fe500d-steel": {
+      "totalKiB": 694,
+      "jsKiB": 536,
+      "underTotal650KiB": false,
+      "underJs180KiBNote": "uncompressed fallback if localhost omits gzip header"
+    }
+  },
+  "crossBrowser": {},
+  "consoleErrors": []
+}

@@ -1,0 +1,15 @@
+sku,category,product,variant,unit,minimum,step,mode,demo_only
+DEMO-C01,cement,Sample Cement,PPC 50 kg,bag,10,1,direct,true
+DEMO-S12,tmt,Sample Steel,Fe500D 12 mm,kg,500,1,rfq,true
+DEMO-S16,tmt,Sample Steel,Fe500D 16 mm,kg,500,1,rfq,true
+DEMO-A20,aggregates,Sample Jalli,20 mm,CFT,100,1,rfq,true
+DEMO-M01,sand,Sample M-Sand,Washed,CFT,100,1,rfq,true
+DEMO-P01,sand,Sample P-Sand,Plastering,CFT,100,1,rfq,true
+DEMO-B01,blocks,Sample AAC Block,600 x 200 x 100 mm,piece,50,1,rfq,true
+DEMO-R20,rmc,Sample RMC,M20,m3,3,0.5,rfq,true
+DEMO-W01,waterproofing,Sample Coating,5 litre pail,pail,1,1,direct,true
+DEMO-E01,electrical,Sample Conduit,20 mm x 3 m,piece,1,1,direct,true
+DEMO-H01,hardware,Sample Fasteners,Pack of 25,pack,1,1,direct,true
+DEMO-F01,finishes,Sample Tile,600 x 600 mm 4 pieces,box,1,1,rfq,true
+DEMO-PL1,plumbing,Sample Elbow,CPVC 20 mm,piece,1,1,direct,true
+DEMO-B02,bricks,Sample Clay Brick,Stock size per quote,piece,100,1,rfq,true

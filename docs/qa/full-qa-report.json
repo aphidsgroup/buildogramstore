@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-30T10:21:44.486Z",
+  "viewports": {
+    "320x640": {
+      "noHorizontalOverflow": true
+    },
+    "360x740": {
+      "noHorizontalOverflow": true
+    },
+    "390x844": {
+      "noHorizontalOverflow": true
+    },
+    "430x932": {
+      "noHorizontalOverflow": true
+    },
+    "768x1024": {
+      "noHorizontalOverflow": true
+    },
+    "1024x768": {
+      "noHorizontalOverflow": true
+    },
+    "1440x900": {
+      "noHorizontalOverflow": true
+    }
+  },
+  "routeChecks": {
+    "swJsOk": true,
+    "offlineHtmlOk": true,
+    "opsDeniedUnauth": true,
+    "tmtHasBothFe500DAndFe550D": true,
+    "bricksHasFlyAsh": true,
+    "tamilJalliSearchWorks": true
+  },
+  "axeViolations": {
+    "/": [],
+    "/categories": [],
+    "/p/sample-tmt-fe500d-steel": [],
+    "/cart": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "notice": "Synthetic test data only. Fictional tax rates, not statutory guidance. All money in paise. Each case is an independent offer.",
+  "cases": [
+    {"id":"exclusive","unit":"bag","qty":"10","unitPaise":"30000","discountPaise":10000,"basis":"exclusive","taxPercent":"10","freightInclusivePaise":5000,"expectedTotalPaise":324000},
+    {"id":"inclusive","unit":"piece","qty":"2","unitPaise":"11000","discountPaise":0,"basis":"inclusive","taxPercent":"10","freightInclusivePaise":0,"expectedTotalPaise":22000,"expectedIncludedTaxPaise":2000},
+    {"id":"fractional","unit":"m3","qty":"3.5","unitPaise":"500001","discountPaise":0,"basis":"exclusive","taxPercent":"0","freightInclusivePaise":0,"expectedTotalPaise":1750004},
+    {"id":"unknown-freight","unit":"kg","qty":"500","unitPaise":"6000","freightInclusivePaise":null,"expected":"RFQ_REQUIRED"},
+    {"id":"step","unit":"bag","qty":"12.5","min":"10","step":"1","expected":"INVALID_INCREMENT"}
+  ]
+}
