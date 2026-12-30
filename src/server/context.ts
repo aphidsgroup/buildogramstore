@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers, cookies } from "next/headers";
 import { auth } from "@/server/auth";
 import { prisma } from "@/server/db";
@@ -20,10 +21,15 @@ export interface ActorContext {
 /**
  * Resolve current authenticated user session and guarantee a personal Organisation + Membership exists.
  * Never trusts role or organisationId from client headers or body.
+ * Skips DB session lookup cleanly for anonymous visitors lacking the Better Auth cookie.
  */
-export async function getOptionalActor(reqHeaders?: Headers): Promise<ActorContext | null> {
+async function resolveOptionalActor(reqHeaders?: Headers): Promise<ActorContext | null> {
   try {
     const h = reqHeaders ?? (await headers());
+    const cookieHeader = h.get("cookie") ?? "";
+    if (!cookieHeader.includes("buildogram_store")) {
+      return null;
+    }
     const session = await auth.api.getSession({ headers: h });
     if (!session?.user?.id) return null;
 
@@ -77,14 +83,21 @@ export async function getOptionalActor(reqHeaders?: Headers): Promise<ActorConte
   }
 }
 
-export async function getSelectedPinCode(): Promise<string> {
+const getCachedActor = cache(async () => resolveOptionalActor());
+
+export async function getOptionalActor(reqHeaders?: Headers): Promise<ActorContext | null> {
+  if (reqHeaders) return resolveOptionalActor(reqHeaders);
+  return getCachedActor();
+}
+
+export const getSelectedPinCode = cache(async (): Promise<string> => {
   const c = await cookies();
   const val = c.get(PIN_COOKIE_NAME)?.value?.trim();
   if (val && /^\d{6}$/.test(val)) return val;
   return DEFAULT_DEMO_PIN;
-}
+});
 
-export async function getActiveLocale(): Promise<"en" | "ta"> {
+export const getActiveLocale = cache(async (): Promise<"en" | "ta"> => {
   const c = await cookies();
   return c.get(LOCALE_COOKIE_NAME)?.value === "ta" ? "ta" : "en";
-}
+});

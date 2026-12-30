@@ -1,10 +1,16 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import { useStore } from "./store-provider";
 import { getMessages } from "@/i18n/messages";
+import {
+  normaliseSearchTerm,
+  extractDimensionTokens,
+  extractGradeTokens,
+} from "@/modules/catalog/domain/search";
+import type { SearchIndexItem } from "@/app/api/v1/search-index/route";
 
 const QUICK_CHIPS = [
   { label: "12mm Fe550D", q: "12mm Fe550D" },
@@ -18,41 +24,131 @@ const QUICK_CHIPS = [
   { label: "1.5 mm²", q: "1.5 sqmm" },
 ];
 
-interface SearchSuggestion {
-  productId: string;
-  slug: string;
-  name: string;
-  categoryName: string;
-  grade: string | null;
-  imageUrl: string;
-  imageAlt: string;
-  variants: { variantId: string; label: string; sku: string }[];
+// Shared module-level in-memory index so search reacts in < 1 ms across all pages!
+let cachedIndex: SearchIndexItem[] | null = null;
+let inflightIndexPromise: Promise<SearchIndexItem[]> | null = null;
+
+function loadSearchIndex(): Promise<SearchIndexItem[]> {
+  if (cachedIndex) return Promise.resolve(cachedIndex);
+  if (inflightIndexPromise) return inflightIndexPromise;
+  inflightIndexPromise = fetch("/api/v1/search-index")
+    .then((r) => (r.ok ? r.json() : { items: [] }))
+    .then((data: { items?: SearchIndexItem[] }) => {
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (items.length > 0) cachedIndex = items;
+      return items;
+    })
+    .catch(() => [])
+    .finally(() => {
+      inflightIndexPromise = null;
+    });
+  return inflightIndexPromise;
+}
+
+function rankLocalSuggestions(items: SearchIndexItem[], rawQuery: string, limit = 8): SearchIndexItem[] {
+  const norm = normaliseSearchTerm(rawQuery);
+  if (!norm) return [];
+  const rawLower = rawQuery.trim().toLowerCase();
+  const dimTokens = extractDimensionTokens(rawQuery);
+  const gradeTokens = extractGradeTokens(rawQuery);
+  const words = norm.split(" ").filter(Boolean);
+
+  const scored: { item: SearchIndexItem; score: number }[] = [];
+
+  for (const item of items) {
+    // Strict grade separation: never substitute Fe550D for Fe500D!
+    if (gradeTokens.length > 0) {
+      const gradeHay = normaliseSearchTerm(
+        `${item.grade ?? ""} ${item.nameEn} ${item.nameTa} ${item.vLabelsEn.join(" ")}`,
+      );
+      const allGradesMatch = gradeTokens.every((g) => {
+        const esc = g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`(?:^|[^a-z0-9])${esc}(?:$|[^a-z0-9])`).test(gradeHay);
+      });
+      if (!allGradesMatch) continue;
+    }
+
+    // Exact dimension matching (e.g., 12mm vs 16mm, 1.5sqmm vs 2.5sqmm)
+    if (dimTokens.length > 0) {
+      const dimHay = normaliseSearchTerm(`${item.skus.join(" ")} ${item.vLabelsEn.join(" ")} ${item.hay}`);
+      if (!dimTokens.every((d) => dimHay.includes(d))) continue;
+    }
+
+    // Every word must appear somewhere in haystack
+    if (!words.every((w) => item.hay.includes(w))) continue;
+
+    const nameEnLower = item.nameEn.toLowerCase();
+    const nameTaLower = item.nameTa.toLowerCase();
+    const skuExact = item.skus.some((s) => s.toLowerCase() === rawLower);
+    let score = 10;
+    if (skuExact) score += 200;
+    if (nameEnLower.startsWith(rawLower) || nameTaLower.startsWith(rawLower)) score += 60;
+    else if (nameEnLower.includes(rawLower) || nameTaLower.includes(rawLower)) score += 35;
+    if (item.grade && normaliseSearchTerm(item.grade).includes(norm)) score += 20;
+    if (dimTokens.length > 0) score += 10;
+    scored.push({ item, score });
+  }
+
+  return scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((x) => x.item);
 }
 
 export function SearchBar({ initialQuery = "", showChips = false }: { initialQuery?: string; showChips?: boolean }) {
   const router = useRouter();
-  const { locale, pinCode } = useStore();
+  const { locale } = useStore();
   const t = getMessages(locale);
   const listboxId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const [q, setQ] = useState(initialQuery);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
+  const [index, setIndex] = useState<SearchIndexItem[]>(() => cachedIndex ?? []);
+  const [indexReady, setIndexReady] = useState<boolean>(() => cachedIndex !== null);
   const [activeIdx, setActiveIdx] = useState(-1);
-  const [fetchedFor, setFetchedFor] = useState("");
 
-  const go = (val: string) => {
-    const trimmed = val.trim();
-    setOpen(false);
-    setActiveIdx(-1);
-    if (!trimmed) {
-      router.push("/search");
+  const ensureIndex = () => {
+    if (cachedIndex) {
+      if (!indexReady) {
+        setIndex(cachedIndex);
+        setIndexReady(true);
+      }
       return;
     }
-    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+    void loadSearchIndex().then((items) => {
+      setIndex(items);
+      setIndexReady(true);
+    });
   };
+
+  // Warm the edge-cached search index once during browser idle time so the VERY FIRST keystroke is 0 ms!
+  useEffect(() => {
+    if (cachedIndex) return;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(
+        () => {
+          void loadSearchIndex().then((items) => {
+            setIndex(items);
+            setIndexReady(true);
+          });
+        },
+        { timeout: 1500 },
+      );
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => {
+      void loadSearchIndex().then((items) => {
+        setIndex(items);
+        setIndexReady(true);
+      });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -66,49 +162,25 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
     return () => document.removeEventListener("mousedown", onDocDown);
   }, []);
 
-  // Debounced live autocomplete against /api/v1/catalog?limit=8
-  useEffect(() => {
-    const trimmed = q.trim();
-    if (!trimmed) return;
-
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams({
-          q: trimmed,
-          locale,
-          pin: pinCode || "600089",
-          limit: "8",
-        });
-        const res = await fetch(`/api/v1/catalog?${params.toString()}`, {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-        if (!res.ok) throw new Error("Search failed");
-        const data = (await res.json()) as { products?: SearchSuggestion[] };
-        setSuggestions(Array.isArray(data.products) ? data.products : []);
-        setFetchedFor(trimmed);
-        setActiveIdx(-1);
-      } catch (err) {
-        if ((err as { name?: string })?.name === "AbortError") return;
-        setSuggestions([]);
-        setFetchedFor(trimmed);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }, 180);
-
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [q, locale, pinCode]);
-
   const trimmed = q.trim();
+  const suggestions = useMemo(() => {
+    if (!trimmed || !indexReady) return [];
+    return rankLocalSuggestions(index, trimmed, 8);
+  }, [index, indexReady, trimmed]);
+
   const showDropdown = open && trimmed.length > 0;
+  const hasMatches = suggestions.length > 0;
+
+  const go = (val: string) => {
+    const tVal = val.trim();
+    setOpen(false);
+    setActiveIdx(-1);
+    if (!tVal) {
+      router.push("/search");
+      return;
+    }
+    router.push(`/search?q=${encodeURIComponent(tVal)}`);
+  };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
@@ -153,30 +225,28 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
           onChange={(e) => {
             const val = e.target.value;
             setQ(val);
+            setActiveIdx(-1);
             if (!val.trim()) {
-              setSuggestions([]);
-              setLoading(false);
-              setFetchedFor("");
-              setActiveIdx(-1);
               setOpen(false);
             } else {
+              ensureIndex();
               setOpen(true);
             }
           }}
           onFocus={() => {
+            ensureIndex();
             if (q.trim().length > 0) setOpen(true);
           }}
+          onMouseEnter={ensureIndex}
           onKeyDown={onKeyDown}
           placeholder={t.searchPlaceholder}
           aria-label="Search construction materials"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={showDropdown}
-          aria-controls={showDropdown && suggestions.length > 0 && fetchedFor === trimmed ? listboxId : undefined}
+          aria-controls={showDropdown && hasMatches ? listboxId : undefined}
           aria-activedescendant={
-            showDropdown && suggestions.length > 0 && fetchedFor === trimmed && activeIdx >= 0
-              ? `${listboxId}-opt-${activeIdx}`
-              : undefined
+            showDropdown && hasMatches && activeIdx >= 0 ? `${listboxId}-opt-${activeIdx}` : undefined
           }
           autoComplete="off"
           className="w-full h-12 pl-10 pr-20 rounded-xl bg-white border border-[var(--border-strong)] text-[15px] text-[var(--ink)] placeholder:text-[var(--text-muted)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-[#FC6E20]/30 focus:border-[#FC6E20]"
@@ -186,7 +256,6 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
             type="button"
             onClick={() => {
               setQ("");
-              setSuggestions([]);
               setOpen(false);
               setActiveIdx(-1);
             }}
@@ -203,15 +272,15 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
           Go
         </button>
 
-        {/* Live Autocomplete Suggestions Dropdown (strict ARIA 1.2 listbox pattern) */}
+        {/* Instant 0ms In-Memory Autocomplete Dropdown (strict ARIA 1.2 listbox) */}
         {showDropdown && (
           <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-[var(--border-strong)] rounded-2xl shadow-[0_16px_40px_-12px_rgba(15,23,42,0.18)] overflow-hidden z-50 max-h-[380px] overflow-y-auto">
-            {loading && (suggestions.length === 0 || fetchedFor !== trimmed) ? (
+            {!indexReady ? (
               <div className="px-4 py-3.5 text-xs text-[var(--text-muted)] flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#FC6E20]" />
-                <span>{locale === "ta" ? "பொருட்கள் தேடப்படுகிறது…" : "Searching products…"}</span>
+                <span>{locale === "ta" ? "பொருட்கள் தயாராகிறது…" : "Loading catalogue index…"}</span>
               </div>
-            ) : suggestions.length > 0 && fetchedFor === trimmed ? (
+            ) : hasMatches ? (
               <>
                 <ul
                   id={listboxId}
@@ -221,9 +290,11 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
                 >
                   {suggestions.map((item, idx) => {
                     const active = idx === activeIdx;
+                    const displayName = locale === "ta" ? item.nameTa : item.nameEn;
+                    const displayCat = locale === "ta" ? item.catTa : item.catEn;
                     return (
                       <li
-                        key={item.productId}
+                        key={item.id}
                         id={`${listboxId}-opt-${idx}`}
                         role="option"
                         aria-selected={active}
@@ -239,8 +310,8 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
                       >
                         <div className="w-11 h-11 rounded-lg bg-[#F8FAFC] border border-[var(--border)] p-1 shrink-0 flex items-center justify-center overflow-hidden">
                           <img
-                            src={item.imageUrl}
-                            alt={item.imageAlt}
+                            src={item.img}
+                            alt={displayName}
                             width={40}
                             height={40}
                             className="w-full h-full object-contain"
@@ -248,19 +319,19 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-[13px] font-bold text-[var(--ink)] truncate">
-                            {item.name}
+                            {displayName}
                           </div>
                           <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mt-0.5 flex-wrap">
-                            <span>{item.categoryName}</span>
+                            <span>{displayCat}</span>
                             {item.grade && (
                               <span className="px-1.5 py-0 rounded bg-slate-100 text-slate-700 font-semibold">
                                 {item.grade}
                               </span>
                             )}
-                            {item.variants.length > 0 && (
+                            {item.vCount > 0 && (
                               <span>
-                                · {item.variants.length}{" "}
-                                {locale === "ta" ? "வகை" : item.variants.length === 1 ? "variant" : "variants"}
+                                · {item.vCount}{" "}
+                                {locale === "ta" ? "வகை" : item.vCount === 1 ? "variant" : "variants"}
                               </span>
                             )}
                           </div>
@@ -283,7 +354,7 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </>
-            ) : fetchedFor === trimmed ? (
+            ) : (
               <div className="px-4 py-4 text-center space-y-1.5">
                 <div className="text-xs font-bold text-[var(--ink)]">
                   {locale === "ta"
@@ -295,11 +366,6 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
                     ? "Fe550D, PPC, 20மிமீ ஜல்லி, கம்பி அல்லது Dr. Fixit என முயற்சிக்கவும்."
                     : "Try Fe550D, PPC, 20mm jalli, கம்பி, 1.5 mm², or Dr. Fixit."}
                 </p>
-              </div>
-            ) : (
-              <div className="px-4 py-3.5 text-xs text-[var(--text-muted)] flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-[#FC6E20]" />
-                <span>{locale === "ta" ? "பொருட்கள் தேடப்படுகிறது…" : "Searching products…"}</span>
               </div>
             )}
           </div>

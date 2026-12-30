@@ -29,7 +29,7 @@ export default async function HomePage() {
     listCatalogProducts({
       locale,
       zoneId: coverage.supported ? coverage.zoneId : null,
-      limit: 30,
+      limit: 24,
     }),
     listActivePins(locale),
   ]);
