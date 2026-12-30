@@ -80,6 +80,56 @@ export function AppShell({
   const [pinError, setPinError] = useState("");
   const [pinBusy, setPinBusy] = useState(false);
   const [swUpdateWaiting, setSwUpdateWaiting] = useState<ServiceWorker | null>(null);
+  const [isAutoPinPrompt, setIsAutoPinPrompt] = useState(false);
+
+  const markPinPromptSeen = () => {
+    try {
+      localStorage.setItem("bg_store_pin_prompt_seen_v1", "1");
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const closePinSheet = () => {
+    markPinPromptSeen();
+    setIsAutoPinPrompt(false);
+    setPinSheetOpen(false);
+  };
+
+  // First-time homepage location chooser popup (runs once per browser on "/" only)
+  useEffect(() => {
+    if (pathname !== "/") return;
+    try {
+      if (localStorage.getItem("bg_store_pin_prompt_seen_v1") === "1") return;
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      markPinPromptSeen();
+      setIsAutoPinPrompt(true);
+      setPinError("");
+      setPinSheetOpen(true);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+
+  // Allow Escape key to close the location dialog
+  useEffect(() => {
+    if (!pinSheetOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        try {
+          localStorage.setItem("bg_store_pin_prompt_seen_v1", "1");
+        } catch {
+          // ignore storage errors
+        }
+        setIsAutoPinPrompt(false);
+        setPinSheetOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pinSheetOpen]);
 
   // Register Service Worker safely with non-destructive update prompt (B14)
   useEffect(() => {
@@ -124,6 +174,8 @@ export function AppShell({
         return;
       }
       const cov = data.coverage;
+      markPinPromptSeen();
+      setIsAutoPinPrompt(false);
       setPinCoverage(cov.pinCode, cov.locality || "Outside coverage", Boolean(cov.supported));
       setPinSheetOpen(false);
       router.refresh();
@@ -465,23 +517,33 @@ export function AppShell({
         </div>
       </nav>
 
-      {/* PIN / Delivery Area Bottom Sheet */}
+      {/* PIN / Delivery Area Popup (auto-opens once on first homepage visit) */}
       {pinSheetOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pin-sheet-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closePinSheet();
+          }}
         >
           <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[88dvh] flex flex-col shadow-2xl">
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border)]">
-              <h2 id="pin-sheet-title" className="font-display font-bold text-base text-[var(--ink)]">
-                {t.selectPin}
-              </h2>
+            <div className="flex items-start justify-between gap-2 px-4 py-3.5 border-b border-[var(--border)]">
+              <div>
+                <h2 id="pin-sheet-title" className="font-display font-bold text-base text-[var(--ink)]">
+                  {t.selectPin}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  {locale === "ta"
+                    ? "துல்லியமான WhatsApp மேற்கோள் & டெலிவரிக்கு உங்கள் சென்னை பகுதியைத் தேர்ந்தெடுக்கவும்."
+                    : "Choose your Chennai delivery area for accurate availability and WhatsApp quotes."}
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => setPinSheetOpen(false)}
-                className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--surface-subtle)]"
+                onClick={closePinSheet}
+                className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--surface-subtle)] shrink-0"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -490,7 +552,7 @@ export function AppShell({
             <div className="p-4 overflow-y-auto space-y-4">
               {items.length > 0 && (
                 <div className="text-xs rounded-lg bg-[var(--warning-soft)] text-[var(--warning)] border border-amber-200 px-3 py-2">
-                  You have {items.length} item(s) in your list. Changing PIN refreshes zone availability and pricing before checkout.
+                  You have {items.length} item(s) in your list. Changing PIN refreshes zone availability.
                 </div>
               )}
 
@@ -508,13 +570,13 @@ export function AppShell({
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
                   placeholder="Enter 6-digit PIN (e.g. 600089)"
-                  className="flex-1 min-h-[44px] px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-base tabular-nums text-[var(--ink)]"
-                  autoFocus
+                  className="flex-1 min-h-[44px] px-3 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-base tabular-nums text-[var(--ink)]"
+                  autoFocus={!isAutoPinPrompt}
                 />
                 <button
                   type="submit"
                   disabled={pinBusy}
-                  className="min-h-[44px] px-4 rounded-xl bg-[var(--brand-orange-action)] hover:bg-[var(--brand-orange-action-hover)] text-white text-sm font-bold disabled:opacity-60"
+                  className="min-h-[44px] px-5 rounded-full bg-brand-gradient hover:brightness-105 text-[#0F172A] text-sm font-bold shadow-brand-glow disabled:opacity-60"
                 >
                   {pinBusy ? "…" : "Apply"}
                 </button>
@@ -527,7 +589,7 @@ export function AppShell({
 
               <div>
                 <div className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-2">
-                  Active Chennai sample PIN codes
+                  {locale === "ta" ? "சென்னை டெலிவரி பகுதிகள்" : "Active Chennai delivery areas"}
                 </div>
                 <div className="grid grid-cols-1 gap-1.5">
                   {availablePins.map((p) => {
