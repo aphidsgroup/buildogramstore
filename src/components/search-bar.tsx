@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import { useStore } from "./store-provider";
@@ -148,7 +147,8 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
       >
         <Search className="w-4.5 h-4.5 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" />
         <input
-          type="search"
+          type="text"
+          inputMode="search"
           value={q}
           onChange={(e) => {
             const val = e.target.value;
@@ -172,9 +172,11 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={showDropdown}
-          aria-controls={showDropdown ? listboxId : undefined}
+          aria-controls={showDropdown && suggestions.length > 0 && fetchedFor === trimmed ? listboxId : undefined}
           aria-activedescendant={
-            showDropdown && activeIdx >= 0 ? `${listboxId}-opt-${activeIdx}` : undefined
+            showDropdown && suggestions.length > 0 && fetchedFor === trimmed && activeIdx >= 0
+              ? `${listboxId}-opt-${activeIdx}`
+              : undefined
           }
           autoComplete="off"
           className="w-full h-12 pl-10 pr-20 rounded-xl bg-white border border-[var(--border-strong)] text-[15px] text-[var(--ink)] placeholder:text-[var(--text-muted)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-[#FC6E20]/30 focus:border-[#FC6E20]"
@@ -201,22 +203,22 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
           Go
         </button>
 
-        {/* Live Autocomplete Suggestions Dropdown */}
+        {/* Live Autocomplete Suggestions Dropdown (strict ARIA 1.2 listbox pattern) */}
         {showDropdown && (
-          <div
-            id={listboxId}
-            role="listbox"
-            aria-label="Product suggestions"
-            className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-[var(--border-strong)] rounded-2xl shadow-[0_16px_40px_-12px_rgba(15,23,42,0.18)] overflow-hidden z-50 max-h-[380px] overflow-y-auto"
-          >
-            {loading && suggestions.length === 0 ? (
+          <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-[var(--border-strong)] rounded-2xl shadow-[0_16px_40px_-12px_rgba(15,23,42,0.18)] overflow-hidden z-50 max-h-[380px] overflow-y-auto">
+            {loading && (suggestions.length === 0 || fetchedFor !== trimmed) ? (
               <div className="px-4 py-3.5 text-xs text-[var(--text-muted)] flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#FC6E20]" />
                 <span>{locale === "ta" ? "பொருட்கள் தேடப்படுகிறது…" : "Searching products…"}</span>
               </div>
-            ) : suggestions.length > 0 ? (
+            ) : suggestions.length > 0 && fetchedFor === trimmed ? (
               <>
-                <ul className="divide-y divide-[var(--border)]">
+                <ul
+                  id={listboxId}
+                  role="listbox"
+                  aria-label="Product suggestions"
+                  className="divide-y divide-[var(--border)]"
+                >
                   {suggestions.map((item, idx) => {
                     const active = idx === activeIdx;
                     return (
@@ -225,47 +227,45 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
                         id={`${listboxId}-opt-${idx}`}
                         role="option"
                         aria-selected={active}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setOpen(false);
+                          setActiveIdx(-1);
+                          router.push(`/p/${item.slug}`);
+                        }}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 cursor-pointer transition-colors ${
+                          active ? "bg-[#FFF1E8]" : "hover:bg-[var(--surface-subtle)]"
+                        }`}
                       >
-                        <Link
-                          href={`/p/${item.slug}`}
-                          onClick={() => {
-                            setOpen(false);
-                            setActiveIdx(-1);
-                          }}
-                          className={`flex items-center gap-3 px-3.5 py-2.5 transition-colors ${
-                            active ? "bg-[#FFF1E8]" : "hover:bg-[var(--surface-subtle)]"
-                          }`}
-                        >
-                          <div className="w-11 h-11 rounded-lg bg-[#F8FAFC] border border-[var(--border)] p-1 shrink-0 flex items-center justify-center overflow-hidden">
-                            <img
-                              src={item.imageUrl}
-                              alt={item.imageAlt}
-                              width={40}
-                              height={40}
-                              className="w-full h-full object-contain"
-                            />
+                        <div className="w-11 h-11 rounded-lg bg-[#F8FAFC] border border-[var(--border)] p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                          <img
+                            src={item.imageUrl}
+                            alt={item.imageAlt}
+                            width={40}
+                            height={40}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13px] font-bold text-[var(--ink)] truncate">
+                            {item.name}
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[13px] font-bold text-[var(--ink)] truncate">
-                              {item.name}
-                            </div>
-                            <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mt-0.5 flex-wrap">
-                              <span>{item.categoryName}</span>
-                              {item.grade && (
-                                <span className="px-1.5 py-0 rounded bg-slate-100 text-slate-700 font-semibold">
-                                  {item.grade}
-                                </span>
-                              )}
-                              {item.variants.length > 0 && (
-                                <span>
-                                  · {item.variants.length}{" "}
-                                  {locale === "ta" ? "வகை" : item.variants.length === 1 ? "variant" : "variants"}
-                                </span>
-                              )}
-                            </div>
+                          <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mt-0.5 flex-wrap">
+                            <span>{item.categoryName}</span>
+                            {item.grade && (
+                              <span className="px-1.5 py-0 rounded bg-slate-100 text-slate-700 font-semibold">
+                                {item.grade}
+                              </span>
+                            )}
+                            {item.variants.length > 0 && (
+                              <span>
+                                · {item.variants.length}{" "}
+                                {locale === "ta" ? "வகை" : item.variants.length === 1 ? "variant" : "variants"}
+                              </span>
+                            )}
                           </div>
-                          <ArrowRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
-                        </Link>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                       </li>
                     );
                   })}
@@ -296,7 +296,12 @@ export function SearchBar({ initialQuery = "", showChips = false }: { initialQue
                     : "Try Fe550D, PPC, 20mm jalli, கம்பி, 1.5 mm², or Dr. Fixit."}
                 </p>
               </div>
-            ) : null}
+            ) : (
+              <div className="px-4 py-3.5 text-xs text-[var(--text-muted)] flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-[#FC6E20]" />
+                <span>{locale === "ta" ? "பொருட்கள் தேடப்படுகிறது…" : "Searching products…"}</span>
+              </div>
+            )}
           </div>
         )}
       </form>
