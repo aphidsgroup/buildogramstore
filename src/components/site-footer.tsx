@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { Mail, MapPin, ShieldCheck, FileText, Calculator, Truck, ChevronDown } from "lucide-react";
-import { BuildogramMark } from "./buildogram-mark";
+import { BuildogramLogo } from "./buildogram-mark";
 
 export function SiteFooter({
-  brandName,
   sellerAddress,
   supportEmail,
   supportPhone,
   serviceAreasText,
   categories,
 }: {
-  brandName: string;
+  brandName?: string;
   sellerAddress: string;
   supportEmail: string;
   supportPhone: string;
@@ -22,18 +21,9 @@ export function SiteFooter({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 sm:gap-8">
         {/* Brand Column (Always visible, compact on mobile) */}
         <div className="space-y-2.5 pb-4 sm:pb-0 border-b sm:border-b-0 border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <BuildogramMark size={28} />
-            <div className="leading-none">
-              <div className="font-display font-bold text-base text-white tracking-tight">
-                {brandName.replace(".store", "")}
-                <span className="text-[#FC6E20]">.store</span>
-              </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
-                Engineer-led Construction Store
-              </div>
-            </div>
-          </div>
+          <Link href="/" className="inline-flex items-center bg-white rounded-xl px-3 py-2 shadow-sm">
+            <BuildogramLogo className="h-7 w-auto" />
+          </Link>
           <p className="text-xs leading-relaxed text-slate-300">
             IS-grade material specifications, exact selling units, and per-site landed quotes for Chennai builders and homeowners.
           </p>

@@ -18,7 +18,7 @@ import {
   Globe,
   RefreshCw,
 } from "lucide-react";
-import { BuildogramMark } from "./buildogram-mark";
+import { BuildogramLogo } from "./buildogram-mark";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { useStore } from "./store-provider";
 import { normalizeWhatsAppDigits } from "@/lib/whatsapp";
@@ -212,20 +212,12 @@ export function AppShell({
 
         {/* Row 1: Brand + Desktop Nav + (Desktop PIN/Cart/Account) + Language Toggle */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
-          {/* Left: Authentic Buildogram Mark + Wordmark */}
+          {/* Left: Official Buildogram Store Logo Lockup */}
           <Link
             href="/"
-            className="flex items-center gap-2 shrink-0 min-h-[40px] pr-1 rounded-lg"
+            className="flex items-center shrink-0 min-h-[40px] pr-1 rounded-lg"
           >
-            <BuildogramMark size={26} />
-            <div className="leading-none">
-              <div className="font-display font-bold text-[15px] sm:text-[17px] text-[var(--ink)] tracking-tight whitespace-nowrap">
-                BUILDOGRAM<span className="text-[var(--brand-orange-action)]">.store</span>
-              </div>
-              <div className="hidden sm:block text-[10px] text-[var(--text-muted)] font-medium mt-0.5">
-                {t.brandTagline}
-              </div>
-            </div>
+            <BuildogramLogo className="h-[26px] sm:h-[34px] w-auto" />
           </Link>
 
           {/* Desktop Inline Navigation */}

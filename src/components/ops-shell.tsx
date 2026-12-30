@@ -17,7 +17,7 @@ import {
   ExternalLink,
   LogOut,
 } from "lucide-react";
-import { BuildogramMark } from "./buildogram-mark";
+import { BuildogramLogo } from "./buildogram-mark";
 import { signOut } from "@/lib/auth-client";
 import { useStore } from "./store-provider";
 
@@ -60,16 +60,13 @@ export function OpsShell({
       <aside className="w-full lg:w-64 lg:shrink-0 lg:min-h-dvh lg:sticky lg:top-0 lg:h-dvh bg-[#0F172A] text-white flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
         {/* Brand Header */}
         <div className="px-4 py-3.5 flex items-center justify-between gap-2 border-b border-slate-800">
-          <Link href="/ops" className="flex items-center gap-2.5 min-w-0">
-            <BuildogramMark size={30} />
-            <div className="leading-none min-w-0">
-              <div className="font-display font-bold text-sm tracking-tight text-white truncate">
-                BUILDOGRAM <span className="text-[#FC6E20]">ADMIN</span>
-              </div>
-              <div className="text-[10px] text-slate-400 font-medium mt-0.5 truncate">
-                {actorRole}
-              </div>
-            </div>
+          <Link href="/ops" className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex items-center bg-white rounded-lg px-2 py-1">
+              <BuildogramLogo className="h-5 w-auto" />
+            </span>
+            <span className="text-[10px] text-[#FC6E20] font-bold uppercase tracking-wider shrink-0" title={actorRole}>
+              {actorRole}
+            </span>
           </Link>
 
           <button
