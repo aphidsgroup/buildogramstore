@@ -11,6 +11,8 @@ export async function GET(req: NextRequest) {
     const mode = sp.get("mode") === "DIRECT" || sp.get("mode") === "RFQ" ? sp.get("mode")! : undefined;
     const locale = sp.get("locale") === "ta" ? "ta" : "en";
     const pin = sp.get("pin") ?? req.cookies.get(PIN_COOKIE_NAME)?.value ?? "600089";
+    const rawLimit = Number(sp.get("limit"));
+    const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(Math.floor(rawLimit), 50) : 50;
 
     const coverage = await getZoneCoverage(pin, locale);
     const products = await listCatalogProducts({
@@ -19,7 +21,7 @@ export async function GET(req: NextRequest) {
       categorySlug: category,
       query,
       mode: mode as "DIRECT" | "RFQ" | undefined,
-      limit: 50,
+      limit,
     });
 
     return NextResponse.json(

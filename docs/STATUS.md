@@ -1,8 +1,8 @@
 # Current handoff
 
 **Date** • 2026-12-31  
-**Phase** • Chennai Catalogue Expansion Promoted to Live Staging (`https://www.buildogram.store`)  
-**State** • Promoted into staging Neon `public.*` (`14` categories, `53` real families, `132` variants, `0` invented prices, `16` cross-brand generic placeholders replaced with honest `/catalog/photo-pending.svg`). Code pushed to `main` to deploy on Vercel (`APP_ENV=staging`, `ENABLE_DEMO_DATA=false`). Isolated preview schema `catalogue_exp_dev` retained for reference (drop anytime via `DROP SCHEMA IF EXISTS catalogue_exp_dev CASCADE;`).
+**Phase** • Live Search Autocomplete + Round 2 Chennai Catalogue Expansion Live on `https://www.buildogram.store`  
+**State** • Staging Neon `public.*` now holds **`14` categories, `68` real product families, and `170` verified variants** (`+46` families / `+112` variants vs. original `22/58/12` baseline; `0` invented prices; `0` cross-brand generic placeholder reuse). Homepage search bar now provides fast debounced (`180 ms`), keyboard-accessible live autocomplete product suggestions backed by `/api/v1/catalog?limit=8`.
 
 ## Chennai Catalogue Expansion — Isolated Preview (2026-12-31)
 
